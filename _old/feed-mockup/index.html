@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>MKE Perfume · Shop mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], serif: ['"Cormorant Garamond"', 'Georgia', 'serif'] },
+  colors: { ink: { 950: '#05070d', 900: '#0a0e18', 800: '#111827', 700: '#1b2333' }, azure: { 300: '#93b4ff', 400: '#5b8cff', 500: '#2f6bff', 600: '#1f55e0' } },
+} } };
+</script>
+<style>
+  html, body { height: 100%; background: #05070d; }
+  body { -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+  .sheet { transform: translateY(105%); transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+  .sheet.open { transform: none; }
+  .scrim { opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .screen { transform: translateX(100%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  .screen.open { transform: none; }
+  @keyframes nudge { 0%,100% { transform: translateY(0); opacity: .9 } 50% { transform: translateY(-8px); opacity: .5 } }
+  .nudge { animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes pop { 0% { transform: scale(1) } 40% { transform: scale(1.35) } 100% { transform: scale(1) } }
+  .pop { animation: pop .35s ease; }
+  .glass { background: rgba(255,255,255,.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  input, select, textarea { font-size: 16px; }
+</style>
+</head>
+<body class="font-sans text-white">
+<div class="h-full w-full lg:flex lg:items-center lg:justify-center lg:gap-16 lg:bg-[radial-gradient(ellipse_at_top,#0d1a3a,#05070d_60%)]">
+
+  <!-- Desktop side note (hidden on phones) -->
+  <aside class="hidden lg:block max-w-xs text-white/70">
+    <p class="text-xs uppercase tracking-[.3em] text-azure-400 font-semibold">Mockup</p>
+    <h1 class="mt-3 font-serif text-5xl text-white leading-none">MKE Perfume</h1>
+    <p class="mt-4 text-sm leading-relaxed">TikTok Shop style store. One perfume per screen. Swipe (or press ↑ ↓) to browse, tap to add to cart, pay with FPX, DuitNow QR, e-wallet or card.</p>
+    <ul class="mt-6 space-y-2 text-sm">
+      <li>• Built for phones first</li><li>• [PHOTO] and [PRICE] are placeholders</li><li>• No real payment is made</li>
+    </ul>
+    <a href="../" class="mt-8 inline-block text-sm font-semibold text-azure-300 hover:text-white">← Back to pitch pack</a>
+  </aside>
+
+  <!-- Phone -->
+  <div id="app" class="relative mx-auto h-[100dvh] w-full max-w-[430px] overflow-hidden bg-ink-950 lg:h-[860px] lg:rounded-[44px] lg:border-[10px] lg:border-[#151a26] lg:shadow-[0_40px_120px_rgba(47,107,255,.25)]">
+
+    <!-- Top bar -->
+    <header class="absolute inset-x-0 top-0 z-30 flex items-center gap-3 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-3 bg-gradient-to-b from-ink-950/90 to-transparent">
+      <span class="font-serif text-2xl font-bold tracking-wide">MKE</span>
+      <nav id="tabs" class="mx-auto flex gap-4 text-sm font-semibold text-white/55"></nav>
+      <button id="cartBtn" class="relative grid h-10 w-10 place-items-center rounded-full glass" aria-label="Cart">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span id="badge" class="absolute -right-1 -top-1 hidden min-w-[20px] h-5 px-1 rounded-full bg-azure-500 text-[11px] font-bold grid place-items-center">0</span>
+      </button>
+    </header>
+
+    <!-- Feed -->
+    <main id="feed" class="no-scrollbar h-full snap-y snap-mandatory overflow-y-scroll"></main>
+
+    <!-- Scrim -->
+    <div id="scrim" class="scrim absolute inset-0 z-40 bg-black/60"></div>
+
+    <!-- Size / qty sheet -->
+    <section id="sizeSheet" class="sheet absolute inset-x-0 bottom-0 z-50 rounded-t-3xl bg-ink-900 border-t border-white/10 px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))]"></section>
+
+    <!-- Cart sheet -->
+    <section id="cartSheet" class="sheet absolute inset-x-0 bottom-0 z-50 max-h-[85%] flex flex-col rounded-t-3xl bg-ink-900 border-t border-white/10"></section>
+
+    <!-- Checkout screen -->
+    <section id="checkout" class="screen absolute inset-0 z-[60] bg-ink-950 flex flex-col"></section>
+
+    <!-- Payment processing / DuitNow QR -->
+    <section id="paying" class="hidden absolute inset-0 z-[70] bg-ink-950/95 backdrop-blur flex-col items-center justify-center px-8 text-center"></section>
+
+    <!-- Success screen -->
+    <section id="success" class="screen absolute inset-0 z-[80] bg-ink-950 flex flex-col"></section>
+
+    <div id="toast" class="pointer-events-none absolute left-1/2 top-20 z-[90] -translate-x-1/2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink-950 opacity-0 transition"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+/* ============ MKE Perfume mockup logic (no backend) ============ */
+(function () {
+  const S = window.SHOP, $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const wa = (t) => `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t)}`;
+  const cart = []; const liked = new Set();
+  let current = null, mode = 'cart', size = S.sizes[1].id, qty = 1, pay = 'fpx';
+
+  const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.opacity = 1; clearTimeout(t._t); t._t = setTimeout(() => (t.style.opacity = 0), 1800); };
+  const icon = {
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>',
+    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    back: '<path d="m15 18-6-6 6-6"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>', lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 8.38A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  };
+  const svg = (n, c = 'h-6 w-6', fill = 'none') => `<svg class="${c}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon[n]}</svg>`;
+
+  // Bottle placeholder (used until the real [PHOTO] is added)
+  function visual(p, cls = '') {
+    if (p.photo) return `<img src="${esc(p.photo)}" alt="${esc(p.name)}" class="h-full w-full object-cover ${cls}">`;
+    const id = 'g' + p.id + Math.random().toString(36).slice(2, 6);
+    return `<svg viewBox="0 0 200 300" class="${cls}"><defs>
+      <linearGradient id="${id}" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${p.tint}" stop-opacity=".95"/><stop offset="1" stop-color="#05070d" stop-opacity=".9"/></linearGradient>
+      <linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#3a4256"/><stop offset=".5" stop-color="#c9d2e6"/><stop offset="1" stop-color="#3a4256"/></linearGradient></defs>
+      <rect x="78" y="28" width="44" height="44" rx="6" fill="url(#${id}c)"/>
+      <rect x="88" y="70" width="24" height="16" fill="#8b93a7"/>
+      <rect x="38" y="84" width="124" height="190" rx="22" fill="url(#${id})" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+      <rect x="50" y="98" width="10" height="160" rx="5" fill="rgba(255,255,255,.18)"/>
+      <rect x="66" y="158" width="68" height="40" rx="4" fill="rgba(5,7,13,.55)" stroke="rgba(255,255,255,.25)"/>
+      <text x="100" y="183" text-anchor="middle" font-family="Inter" font-size="11" font-weight="700" fill="rgba(255,255,255,.8)" letter-spacing="1">[PHOTO]</text></svg>`;
+  }
+
+  /* ---------- Feed ---------- */
+  $('#tabs').innerHTML = ['For you', 'Men', 'Women', 'New'].map((t, i) => `<button class="${i ? '' : 'text-white border-b-2 border-white pb-0.5'}" data-tab="${t}">${t}</button>`).join('');
+  $('#tabs').onclick = (e) => { if (e.target.dataset.tab && e.target.dataset.tab !== 'For you') toast(`${e.target.dataset.tab} filter (mockup)`); };
+
+  $('#feed').innerHTML = S.products.map((p, i) => `
+    <article class="relative h-full snap-start snap-always overflow-hidden" data-i="${i}">
+      <div class="absolute inset-0" style="background:radial-gradient(circle at 50% 36%, ${p.tint}55, transparent 58%), linear-gradient(#05070d, #0a0e18)"></div>
+      <div class="absolute inset-x-0 top-[12%] bottom-[38%] flex items-center justify-center">${visual(p, 'h-full max-h-[420px] w-auto drop-shadow-[0_30px_60px_rgba(0,0,0,.6)]')}</div>
+      <div class="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink-950 via-ink-950/85 to-transparent"></div>
+
+      <!-- Right rail -->
+      <div class="absolute right-3 bottom-[34%] z-10 flex flex-col items-center gap-5 text-xs font-semibold">
+        <button data-like="${p.id}" class="flex flex-col items-center gap-1"><span class="grid h-12 w-12 place-items-center rounded-full glass">${svg('heart')}</span>Like</button>
+        <button data-share="${p.id}" class="flex flex-col items-center gap-1"><span class="grid h-12 w-12 place-items-center rounded-full glass">${svg('share')}</span>Share</button>
+        <a href="${wa(`Hi MKE, I want to ask about ${p.name}.`)}" target="_blank" rel="noopener" class="flex flex-col items-center gap-1"><span class="grid h-12 w-12 place-items-center rounded-full glass">${svg('chat')}</span>Ask</a>
+      </div>
+
+      <!-- Info -->
+      <div class="absolute inset-x-0 bottom-0 z-10 px-5 pb-[max(22px,env(safe-area-inset-bottom))]">
+        <p class="text-[11px] font-semibold uppercase tracking-[.25em] text-azure-300">${esc(p.type)}</p>
+        <h2 class="mt-1 font-serif text-[40px] font-semibold leading-none">${esc(p.name)}</h2>
+        <p class="mt-2 text-sm text-white/65">${esc(p.mood)}</p>
+        <div class="mt-3 flex flex-wrap gap-1.5">${p.notes.map((n) => `<span class="rounded-full border border-white/15 px-2.5 py-1 text-xs text-white/80">${esc(n)}</span>`).join('')}</div>
+        <div class="mt-4 flex items-end justify-between pr-16">
+          <p><span class="text-xs text-white/50">from</span> <span class="text-2xl font-bold">RM ${esc(S.sizes[0].price)}</span></p>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <button data-add="${p.id}" class="h-12 rounded-2xl glass border border-white/15 font-semibold active:scale-[.98] transition">Add to cart</button>
+          <button data-buy="${p.id}" class="h-12 rounded-2xl bg-azure-500 font-semibold shadow-[0_10px_30px_rgba(47,107,255,.45)] active:scale-[.98] transition">Buy now</button>
+        </div>
+        ${i === 0 ? `<p class="nudge mt-4 text-center text-xs text-white/50">Swipe up for the next scent</p>` : ''}
+      </div>
+    </article>`).join('') + `
+    <article class="relative h-full snap-start flex flex-col items-center justify-center px-10 text-center bg-[radial-gradient(circle_at_50%_40%,#2f6bff33,transparent_60%)]">
+      <p class="text-[11px] font-semibold uppercase tracking-[.25em] text-azure-300">Coming soon</p>
+      <h2 class="mt-2 font-serif text-4xl font-semibold">More products</h2>
+      <p class="mt-3 text-sm text-white/60">Body mist, gift sets and more. The same feed works for any product.</p>
+      <button id="toTop" class="mt-8 h-12 px-6 rounded-2xl bg-white text-ink-950 font-semibold">Back to first scent</button>
+    </article>`;
+
+  $('#toTop').onclick = () => $('#feed').scrollTo({ top: 0, behavior: 'smooth' });
+  addEventListener('keydown', (e) => {
+    if (!['ArrowDown', 'ArrowUp'].includes(e.key) || document.querySelector('.open')) return;
+    e.preventDefault(); const f = $('#feed'); f.scrollBy({ top: (e.key === 'ArrowDown' ? 1 : -1) * f.clientHeight, behavior: 'smooth' });
+  });
+
+  $('#feed').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.like) { liked.has(d.like) ? liked.delete(d.like) : liked.add(d.like); const ic = b.querySelector('span'); ic.innerHTML = svg('heart', 'h-6 w-6 ' + (liked.has(d.like) ? 'text-azure-400' : ''), liked.has(d.like) ? 'currentColor' : 'none'); ic.classList.remove('pop'); void ic.offsetWidth; ic.classList.add('pop'); }
+    if (d.share) { const p = S.products.find((x) => x.id === d.share); const data = { title: p.name, text: `${p.name} by ${S.brand}`, url: location.href.split('#')[0] + '#' + p.id };
+      if (navigator.share) navigator.share(data).catch(() => {}); else navigator.clipboard?.writeText(data.url).then(() => toast('Link copied'), () => toast('Share (mockup)')); }
+    if (d.add) openSize(d.add, 'cart');
+    if (d.buy) openSize(d.buy, 'buy');
+  });
+
+  /* ---------- Sheets ---------- */
+  const scrim = $('#scrim');
+  const closeSheets = () => { document.querySelectorAll('.sheet.open').forEach((s) => s.classList.remove('open')); scrim.classList.remove('open'); };
+  scrim.onclick = closeSheets;
+  const openSheet = (el) => { closeSheets(); el.classList.add('open'); scrim.classList.add('open'); };
+  const priceOf = (id) => S.sizes.find((s) => s.id === id).price;
+
+  function openSize(pid, m) { current = S.products.find((p) => p.id === pid); mode = m; qty = 1; size = S.sizes[1].id; renderSize(); openSheet($('#sizeSheet')); }
+  function renderSize() {
+    const p = current;
+    $('#sizeSheet').innerHTML = `
+      <div class="mx-auto mb-4 h-1.5 w-10 rounded-full bg-white/20"></div>
+      <div class="flex gap-4">
+        <div class="h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-ink-800 grid place-items-center" style="background:radial-gradient(circle,${p.tint}55,#111827)">${visual(p, 'h-20')}</div>
+        <div class="min-w-0 flex-1"><p class="font-serif text-2xl font-semibold leading-tight">${esc(p.name)}</p><p class="text-xs text-white/50">${esc(p.type)} · ${p.notes.map(esc).join(', ')}</p>
+          <p class="mt-2 text-xl font-bold">RM ${esc(priceOf(size))}</p></div>
+        <button id="szClose" class="self-start text-white/50">${svg('x', 'h-5 w-5')}</button>
+      </div>
+      <p class="mt-6 text-sm font-semibold">Size</p>
+      <div class="mt-2 grid grid-cols-3 gap-2">${S.sizes.map((s) => `<button data-size="${s.id}" class="rounded-2xl border px-2 py-3 text-center ${s.id === size ? 'border-azure-500 bg-azure-500/15' : 'border-white/15'}"><span class="block font-semibold">${esc(s.label)}</span><span class="block text-xs text-white/50">RM ${esc(s.price)}</span></button>`).join('')}</div>
+      <div class="mt-6 flex items-center justify-between"><p class="text-sm font-semibold">Quantity</p>
+        <div class="flex items-center rounded-2xl border border-white/15"><button data-q="-1" class="h-11 w-11 text-xl">−</button><span class="w-8 text-center font-bold">${qty}</span><button data-q="1" class="h-11 w-11 text-xl">+</button></div></div>
+      <button id="szGo" class="mt-6 h-13 w-full rounded-2xl bg-azure-500 py-3.5 font-semibold">${mode === 'buy' ? 'Continue to checkout' : 'Add to cart'}</button>`;
+    $('#szClose').onclick = closeSheets;
+    $('#sizeSheet').querySelectorAll('[data-size]').forEach((b) => (b.onclick = () => { size = b.dataset.size; renderSize(); }));
+    $('#sizeSheet').querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { qty = Math.max(1, Math.min(10, qty + +b.dataset.q)); renderSize(); }));
+    $('#szGo').onclick = () => { addToCart(current.id, size, qty); closeSheets(); if (mode === 'buy') openCheckout(); else toast(`${current.name} added to cart`); };
+  }
+
+  function addToCart(pid, sz, q) { const it = cart.find((c) => c.pid === pid && c.size === sz); it ? (it.qty += q) : cart.push({ pid, size: sz, qty: q }); renderBadge(); }
+  function renderBadge() { const n = cart.reduce((a, c) => a + c.qty, 0); const b = $('#badge'); b.textContent = n; b.classList.toggle('hidden', !n); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+
+  $('#cartBtn').onclick = () => { renderCart(); openSheet($('#cartSheet')); };
+  function cartLines(compact) {
+    return cart.map((c, i) => { const p = S.products.find((x) => x.id === c.pid), s = S.sizes.find((x) => x.id === c.size);
+      return `<div class="flex items-center gap-3 py-3 ${i ? 'border-t border-white/10' : ''}">
+        <div class="h-16 w-14 shrink-0 rounded-xl grid place-items-center" style="background:radial-gradient(circle,${p.tint}55,#111827)">${visual(p, 'h-14')}</div>
+        <div class="min-w-0 flex-1"><p class="font-semibold">${esc(p.name)}</p><p class="text-xs text-white/50">${esc(s.label)} · RM ${esc(s.price)}</p></div>
+        ${compact ? `<span class="text-sm text-white/70">× ${c.qty}</span>` : `<div class="flex items-center rounded-xl border border-white/15 text-sm"><button data-cq="${i}" data-d="-1" class="h-9 w-9">−</button><span class="w-6 text-center font-bold">${c.qty}</span><button data-cq="${i}" data-d="1" class="h-9 w-9">+</button></div>`}
+      </div>`; }).join('');
+  }
+  function renderCart() {
+    const el = $('#cartSheet');
+    el.innerHTML = `<div class="px-5 pt-3"><div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20"></div>
+      <div class="flex items-center"><h3 class="mr-auto text-lg font-bold">Your cart</h3><button id="cClose" class="text-white/50">${svg('x', 'h-5 w-5')}</button></div></div>
+      <div class="no-scrollbar flex-1 overflow-y-auto px-5">${cart.length ? cartLines(false) : '<p class="py-12 text-center text-white/50">Your cart is empty.</p>'}</div>
+      <div class="border-t border-white/10 px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))]">
+        <div class="flex justify-between text-sm"><span class="text-white/60">Subtotal</span><span class="font-bold">RM [TOTAL]</span></div>
+        <button id="cGo" ${cart.length ? '' : 'disabled'} class="mt-4 w-full rounded-2xl bg-azure-500 py-3.5 font-semibold disabled:opacity-30">Checkout</button></div>`;
+    $('#cClose').onclick = closeSheets;
+    el.querySelectorAll('[data-cq]').forEach((b) => (b.onclick = () => { const c = cart[b.dataset.cq]; c.qty += +b.dataset.d; if (c.qty < 1) cart.splice(b.dataset.cq, 1); renderBadge(); renderCart(); }));
+    $('#cGo').onclick = () => { closeSheets(); openCheckout(); };
+  }
+
+  /* ---------- Checkout ---------- */
+  const field = (n, l, ph, extra = '') => `<label class="block text-xs font-semibold text-white/60">${l}<input name="${n}" placeholder="${ph}" ${extra} class="mt-1.5 w-full rounded-xl border border-white/10 bg-ink-800 px-3 py-3 text-white placeholder:text-white/30 focus:border-azure-500 focus:outline-none"></label>`;
+  function payExtra() {
+    if (pay === 'fpx') return `<select name="bank" class="mt-3 w-full rounded-xl border border-white/10 bg-ink-800 px-3 py-3">${S.banks.map((b) => `<option>${esc(b)}</option>`).join('')}</select>`;
+    if (pay === 'card') return `<div class="mt-3 space-y-2">${field('cardno', 'Card number', '4242 4242 4242 4242', 'inputmode="numeric"')}<div class="grid grid-cols-2 gap-2">${field('exp', 'Expiry', 'MM/YY')}${field('cvc', 'CVC', '123', 'inputmode="numeric"')}</div></div><p class="mt-2 text-[11px] text-white/40">Mockup only. Do not type a real card.</p>`;
+    return '';
+  }
+  const payMark = { fpx: ['FPX', '#2f6bff'], duitnow: ['QR', '#e11d48'], tng: ['TNG', '#1d4ed8'], grab: ['Grab', '#16a34a'], card: ['VISA', '#334155'] };
+  function openCheckout() {
+    if (!cart.length) return toast('Your cart is empty');
+    const el = $('#checkout');
+    el.innerHTML = `
+      <div class="flex items-center gap-3 border-b border-white/10 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-3"><button id="coBack" class="grid h-10 w-10 place-items-center rounded-full glass">${svg('back', 'h-5 w-5')}</button><h3 class="text-lg font-bold">Checkout</h3>
+        <span class="ml-auto flex items-center gap-1 text-xs text-white/50">${svg('lock', 'h-3.5 w-3.5')}Secure</span></div>
+      <form id="coForm" class="no-scrollbar flex-1 overflow-y-auto px-5 py-5 space-y-7" novalidate>
+        <div><div class="flex items-center"><h4 class="mr-auto font-bold">1. Delivery</h4><button type="button" id="fillDemo" class="text-xs font-semibold text-azure-300">Fill sample</button></div>
+          <div class="mt-3 grid gap-3">${field('name', 'Full name', 'Your name', 'required')}${field('phone', 'Phone (WhatsApp)', '012-345 6789', 'required inputmode="tel"')}${field('addr', 'Address', 'No, street, area', 'required')}
+            <div class="grid grid-cols-2 gap-3">${field('postcode', 'Postcode', '40000', 'inputmode="numeric"')}${field('city', 'City', 'Shah Alam')}</div></div>
+          <p class="mt-3 flex items-center gap-2 text-xs text-white/50">${svg('truck', 'h-4 w-4')}${esc(S.shippingNote)}</p></div>
+        <div><h4 class="font-bold">2. Order</h4><div class="mt-2 rounded-2xl border border-white/10 px-4">${cartLines(true)}</div>
+          <div class="mt-3 space-y-1.5 text-sm"><div class="flex justify-between text-white/60"><span>Subtotal</span><span>RM [TOTAL]</span></div><div class="flex justify-between text-white/60"><span>Shipping</span><span>RM [SHIPPING]</span></div>
+          <div class="flex justify-between text-base font-bold"><span>Total</span><span>RM [TOTAL]</span></div></div></div>
+        <div><h4 class="font-bold">3. Payment</h4><div id="payList" class="mt-3 space-y-2"></div></div>
+      </form>
+      <div class="border-t border-white/10 px-5 pt-3 pb-[max(18px,env(safe-area-inset-bottom))]"><button id="payBtn" class="w-full rounded-2xl bg-azure-500 py-4 font-semibold shadow-[0_10px_30px_rgba(47,107,255,.4)]">Pay RM [TOTAL]</button></div>`;
+    renderPay(); el.classList.add('open');
+    $('#coBack').onclick = () => el.classList.remove('open');
+    $('#fillDemo').onclick = () => { const f = $('#coForm'); f.name.value = 'Sample Customer'; f.phone.value = '012-345 6789'; f.addr.value = 'No 1, Jalan Contoh'; f.postcode.value = '40000'; f.city.value = 'Shah Alam'; };
+    $('#payBtn').onclick = startPay;
+  }
+  function renderPay() {
+    $('#payList').innerHTML = S.payments.map((m) => `<label class="block cursor-pointer rounded-2xl border px-4 py-3.5 ${pay === m.id ? 'border-azure-500 bg-azure-500/10' : 'border-white/10'}">
+      <div class="flex items-center gap-3"><input type="radio" name="pay" value="${m.id}" ${pay === m.id ? 'checked' : ''} class="accent-[#2f6bff]">
+        <span class="grid h-8 w-12 place-items-center rounded-md text-[10px] font-extrabold" style="background:${payMark[m.id][1]}">${payMark[m.id][0]}</span>
+        <span class="min-w-0"><span class="block text-sm font-semibold">${esc(m.name)}</span><span class="block truncate text-xs text-white/50">${esc(m.sub)}</span></span></div>
+      ${pay === m.id ? payExtra() : ''}</label>`).join('');
+    $('#payList').querySelectorAll('input[name=pay]').forEach((r) => (r.onchange = () => { pay = r.value; renderPay(); }));
+  }
+
+  function startPay() {
+    const f = $('#coForm');
+    if (!f.name.value.trim() || !f.addr.value.trim()) return toast('Please fill name and address');
+    if (!/^(\+?60|0)1\d[\d\s-]{6,10}$/.test(f.phone.value.trim())) return toast('Please enter a valid phone number');
+    const m = S.payments.find((x) => x.id === pay), el = $('#paying');
+    el.classList.replace('hidden', 'flex');
+    if (pay === 'duitnow') {
+      const cells = Array.from({ length: 441 }, (_, i) => { const x = i % 21, y = (i / 21) | 0; const corner = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+        const on = corner ? (x % 6 === 0 || y % 6 === 0 || (x > 13 && (x - 14) % 6 === 0) || (y > 13 && (y - 14) % 6 === 0) || ((x % 7 > 1 && x % 7 < 5) && (y % 7 > 1 && y % 7 < 5))) : Math.random() > .5;
+        return on ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : ''; }).join('');
+      el.innerHTML = `<p class="text-xs font-semibold uppercase tracking-[.25em] text-azure-300">DuitNow QR</p><h3 class="mt-2 text-2xl font-bold">Scan to pay RM [TOTAL]</h3>
+        <div class="mt-6 rounded-3xl bg-white p-5"><svg viewBox="-1 -1 23 23" class="h-52 w-52" fill="#05070d">${cells}</svg></div>
+        <p class="mt-4 text-sm text-white/60">Open any banking or e-wallet app and scan. Sample QR, not payable.</p>
+        <button id="paidBtn" class="mt-6 w-full rounded-2xl bg-azure-500 py-3.5 font-semibold">I have paid</button><button id="payCancel" class="mt-3 text-sm text-white/50">Cancel</button>`;
+      $('#paidBtn').onclick = done; $('#payCancel').onclick = () => el.classList.replace('flex', 'hidden');
+    } else {
+      el.innerHTML = `<div class="h-12 w-12 animate-spin rounded-full border-4 border-white/15 border-t-azure-500"></div>
+        <h3 class="mt-6 text-xl font-bold">Opening ${esc(m.name)}…</h3><p class="mt-2 text-sm text-white/60">In the real site, the customer pays on the secure gateway page and comes back here.</p>`;
+      setTimeout(done, 1800);
+    }
+  }
+
+  function done() {
+    $('#paying').classList.replace('flex', 'hidden');
+    const no = 'MKE-' + String(Date.now()).slice(-5), m = S.payments.find((x) => x.id === pay), name = $('#coForm').name.value.trim();
+    const el = $('#success');
+    el.innerHTML = `<div class="no-scrollbar flex-1 overflow-y-auto px-6 pt-[max(48px,env(safe-area-inset-top))] pb-8 text-center">
+      <div class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-azure-500/15 text-azure-400 ring-8 ring-azure-500/5">${svg('check', 'h-10 w-10')}</div>
+      <h3 class="mt-6 font-serif text-4xl font-semibold">Thank you, ${esc(name.split(' ')[0])}</h3>
+      <p class="mt-2 text-white/60">Your order is confirmed.</p>
+      <div class="mt-8 rounded-2xl border border-white/10 p-4 text-left text-sm">
+        <div class="flex justify-between py-1.5"><span class="text-white/50">Order no.</span><span class="font-bold">${no}</span></div>
+        <div class="flex justify-between py-1.5"><span class="text-white/50">Paid with</span><span>${esc(m.name)}</span></div>
+        <div class="flex justify-between py-1.5"><span class="text-white/50">Total</span><span class="font-bold">RM [TOTAL]</span></div>
+        <div class="mt-2 border-t border-white/10 px-0">${cartLines(true)}</div></div>
+      <p class="mt-5 text-xs text-white/50">A receipt is sent by email and WhatsApp. Delivery in [X] working days.</p>
+      <a href="${wa(`Hi MKE, I want to check my order ${no}.`)}" target="_blank" rel="noopener" class="mt-6 block w-full rounded-2xl bg-[#25D366] py-3.5 font-semibold text-[#06301a]">Track order on WhatsApp</a>
+      <button id="again" class="mt-3 w-full rounded-2xl border border-white/15 py-3.5 font-semibold">Continue shopping</button></div>`;
+    el.classList.add('open');
+    $('#again').onclick = () => { cart.length = 0; renderBadge(); $('#badge').classList.add('hidden'); el.classList.remove('open'); $('#checkout').classList.remove('open'); $('#feed').scrollTo({ top: 0 }); };
+  }
+
+  // Deep link: #p3 jumps to that product
+  const h = location.hash.slice(1), idx = S.products.findIndex((p) => p.id === h);
+  if (idx > 0) requestAnimationFrame(() => $('#feed').scrollTo({ top: idx * $('#feed').clientHeight }));
+})();
+</script>
+</body>
+</html>

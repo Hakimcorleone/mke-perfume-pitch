@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · MKE Perfume</title>
+<meta name="theme-color" content="#fdfbf7">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+  .fld { width: 100%; border: 1px solid #e5dccf; background: #fff; padding: 14px 14px; color: #1c1915; }
+  .fld:focus { outline: none; border-color: #1c1915; }
+  .lbl { display: block; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #8a7d6d; margin-bottom: 6px; }
+</style>
+</head>
+<body class="bg-cream-50 font-sans font-light text-ink-soft antialiased">
+<header class="border-b border-line bg-cream-50">
+  <div class="max-w-6xl mx-auto h-16 md:h-20 px-5 md:px-8 flex items-center justify-between">
+    <a href="index.html" class="text-[11px] uppercase tracking-[.2em] text-taupe">← Shop</a>
+    <a href="index.html" class="font-serif text-[30px] tracking-[.32em] pl-[.32em] text-ink">MKE</a>
+    <span class="text-[11px] uppercase tracking-[.2em] text-taupe" id="secure"></span>
+  </div>
+</header>
+
+<main id="page" class="max-w-6xl mx-auto md:px-8 grid md:grid-cols-12 md:gap-14"></main>
+<div id="overlay" class="fixed inset-0 z-[80] hidden items-center justify-center bg-cream-50/95 backdrop-blur px-6 text-center"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  const S = SHOP, { $, esc, ic, toast, bag, lineHTML, clear } = MKE;
+  $("#secure").innerHTML = `<span class="inline-flex items-center gap-1.5">${ic("lock", "w-3.5 h-3.5")}<span class="hidden sm:inline">Secure checkout</span></span>`;
+  let pay = "fpx";
+  const marks = { fpx: "FPX", duitnow: "DuitNow", tng: "TNG", grab: "Grab", card: "VISA · MC" };
+
+  if (!bag.items.length) {
+    $("#page").innerHTML = `<div class="md:col-span-12 py-32 text-center"><p class="font-serif text-4xl text-ink">Your bag is empty</p><a href="index.html#shop" class="btn-dark mt-8">Shop the collection</a></div>`;
+    return;
+  }
+
+  const summary = () => `
+    <div class="bg-cream-100 md:bg-transparent px-5 md:px-0 py-6 md:py-0">
+      <p class="text-[11px] uppercase tracking-[.22em] text-ink">Order summary</p>
+      <div class="mt-2">${bag.items.map((it, i) => lineHTML(it, i, false)).join("")}</div>
+      <div class="flex gap-2 py-4 border-t border-line"><input placeholder="Gift or discount code" class="fld !py-3 flex-1"><button type="button" id="codeBtn" class="border border-ink px-5 text-[11px] uppercase tracking-[.2em] text-ink">Apply</button></div>
+      <div class="space-y-2 py-4 border-t border-line text-sm"><div class="flex justify-between"><span>Subtotal</span><span class="text-ink">RM [TOTAL]</span></div><div class="flex justify-between"><span>Shipping</span><span class="text-ink">${esc(S.shipping)}</span></div></div>
+      <div class="flex justify-between items-baseline py-4 border-t border-line"><span class="text-[12px] uppercase tracking-[.22em] text-ink">Total</span><span class="font-serif text-3xl text-ink">RM [TOTAL]</span></div>
+    </div>`;
+
+  function extra() {
+    if (pay === "fpx") return `<div class="mt-4"><label class="lbl">Choose your bank</label><select class="fld">${S.banks.map((b) => `<option>${esc(b)}</option>`).join("")}</select></div>`;
+    if (pay === "card") return `<div class="mt-4 space-y-3"><input class="fld" placeholder="Card number" inputmode="numeric"><div class="grid grid-cols-2 gap-3"><input class="fld" placeholder="MM / YY"><input class="fld" placeholder="CVC" inputmode="numeric"></div><p class="text-[11px] text-taupe">Mockup only. Do not type a real card.</p></div>`;
+    return `<p class="mt-3 text-xs text-taupe">${pay === "duitnow" ? "A QR code appears after you tap Pay." : "You will be sent to the app to approve the payment."}</p>`;
+  }
+
+  function render() {
+    $("#page").innerHTML = `
+      <aside class="md:col-span-5 md:order-2 md:pt-12 md:sticky md:top-0 self-start">
+        <details class="md:hidden border-b border-line" id="sumMobile"><summary class="list-none flex justify-between items-center px-5 py-4 bg-cream-100 text-sm text-ink cursor-pointer"><span>Show order summary (${bag.items.reduce((a, b) => a + b.qty, 0)})</span><span>RM [TOTAL]</span></summary>${summary()}</details>
+        <div class="hidden md:block">${summary()}</div>
+      </aside>
+      <form id="co" class="md:col-span-7 md:order-1 px-5 md:px-0 py-10 md:py-12 space-y-12" novalidate>
+        <section>
+          <div class="flex items-end justify-between"><h2 class="font-serif text-3xl text-ink">Contact</h2><button type="button" id="fill" class="text-[11px] uppercase tracking-[.18em] text-taupe underline underline-offset-4">Fill sample</button></div>
+          <div class="mt-5 grid sm:grid-cols-2 gap-4"><div><label class="lbl">Email</label><input name="email" type="email" class="fld" placeholder="you@email.com"></div><div><label class="lbl">Phone (WhatsApp)</label><input name="phone" class="fld" inputmode="tel" placeholder="012-345 6789"></div></div>
+        </section>
+        <section>
+          <h2 class="font-serif text-3xl text-ink">Delivery</h2>
+          <div class="mt-5 grid sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2"><label class="lbl">Full name</label><input name="name" class="fld"></div>
+            <div class="sm:col-span-2"><label class="lbl">Address</label><input name="addr" class="fld" placeholder="House no, street, area"></div>
+            <div><label class="lbl">Postcode</label><input name="pc" class="fld" inputmode="numeric"></div>
+            <div><label class="lbl">City</label><input name="city" class="fld"></div>
+            <div class="sm:col-span-2"><label class="lbl">State</label><select name="state" class="fld">${["Selangor", "Kuala Lumpur", "Johor", "Penang", "Perak", "Pahang", "Kedah", "Kelantan", "Terengganu", "Melaka", "Negeri Sembilan", "Perlis", "Sabah", "Sarawak", "Putrajaya", "Labuan"].map((s) => `<option>${s}</option>`).join("")}</select></div>
+          </div>
+          <label class="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" class="accent-[#1c1915] w-4 h-4">Add gift wrapping and a note</label>
+        </section>
+        <section>
+          <h2 class="font-serif text-3xl text-ink">Payment</h2>
+          <p class="mt-1 text-xs text-taupe">All payments are processed securely by our payment partner.</p>
+          <div class="mt-5 border border-line divide-y divide-line bg-white">${S.payments.map((m) => `
+            <label class="block px-5 py-4 cursor-pointer ${pay === m.id ? "bg-cream-100" : ""}">
+              <div class="flex items-center gap-4"><input type="radio" name="pay" value="${m.id}" ${pay === m.id ? "checked" : ""} class="accent-[#1c1915] w-4 h-4">
+                <span class="flex-1 min-w-0"><span class="block text-sm text-ink">${esc(m.name)}</span><span class="block text-xs text-taupe truncate">${esc(m.sub)}</span></span>
+                <span class="text-[10px] tracking-[.12em] border border-line px-2 py-1 text-ink-soft">${marks[m.id]}</span></div>
+              ${pay === m.id ? extra() : ""}</label>`).join("")}</div>
+        </section>
+        <button class="btn-dark w-full h-16 !py-0 !text-[12px]">Pay RM [TOTAL]</button>
+        <p class="text-center text-[11px] text-taupe">Mockup: no real payment is made.</p>
+      </form>`;
+    const f = $("#co");
+    f.querySelectorAll("input[name=pay]").forEach((r) => (r.onchange = () => { pay = r.value; const keep = Object.fromEntries(new FormData(f)); render(); restore(keep); }));
+    $("#fill").onclick = () => restore({ email: "sample@email.com", phone: "012-345 6789", name: "Sample Customer", addr: "No 1, Jalan Contoh", pc: "40000", city: "Shah Alam" });
+    $("#codeBtn") && document.querySelectorAll("#codeBtn").forEach((b) => (b.onclick = () => toast("Codes work in the real store")));
+    f.onsubmit = (e) => { e.preventDefault(); submit(); };
+  }
+  function restore(v) { const f = $("#co"); for (const k in v) if (f[k] && k !== "pay") f[k].value = v[k]; }
+
+  function submit() {
+    const f = $("#co");
+    if (!f.name.value.trim() || !f.addr.value.trim()) return toast("Please fill in your name and address");
+    if (!/^(\+?60|0)1\d[\d\s-]{6,10}$/.test(f.phone.value.trim())) return toast("Please enter a valid phone number");
+    const o = $("#overlay"), m = S.payments.find((x) => x.id === pay);
+    o.classList.replace("hidden", "flex");
+    if (pay === "duitnow") {
+      let cells = ""; for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+        const fin = (a, b) => x >= a && x < a + 7 && y >= b && y < b + 7, inF = fin(0, 0) || fin(18, 0) || fin(0, 18);
+        let on = Math.random() > .52;
+        if (inF) { const ax = x % 18 === x ? x : x - 18, ay = y % 18 === y ? y : y - 18; on = ax === 0 || ax === 6 || ay === 0 || ay === 6 || (ax > 1 && ax < 5 && ay > 1 && ay < 5); }
+        if (on) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+      }
+      o.innerHTML = `<div class="max-w-sm w-full"><p class="eyebrow">DuitNow QR</p><p class="mt-3 font-serif text-4xl text-ink">Scan to pay</p><p class="mt-1 text-sm">RM [TOTAL]</p>
+        <div class="mt-8 mx-auto w-60 bg-white border border-line p-5"><svg viewBox="-1 -1 27 27" fill="#1c1915">${cells}</svg></div>
+        <p class="mt-5 text-xs text-taupe">Open any banking or e-wallet app and scan. Sample QR, not payable.</p>
+        <button id="paid" class="btn-dark w-full mt-8">I have paid</button><button id="cancel" class="mt-4 text-[11px] uppercase tracking-[.2em] text-taupe">Cancel</button></div>`;
+      $("#paid").onclick = done; $("#cancel").onclick = () => o.classList.replace("flex", "hidden");
+    } else {
+      o.innerHTML = `<div><div class="mx-auto w-10 h-10 border border-line border-t-ink rounded-full animate-spin"></div><p class="mt-8 font-serif text-3xl text-ink">Opening ${esc(m.name)}</p><p class="mt-2 text-sm text-taupe max-w-xs mx-auto">In the real store, payment happens on the gateway's secure page, then returns here.</p></div>`;
+      setTimeout(done, 1800);
+    }
+  }
+
+  function done() {
+    const f = $("#co"), no = "MKE-" + String(Date.now()).slice(-6), m = S.payments.find((x) => x.id === pay), first = f.name.value.trim().split(" ")[0];
+    const lines = bag.items.map((it, i) => lineHTML(it, i, false)).join("");
+    $("#overlay").classList.replace("flex", "hidden");
+    clear();
+    $("#page").innerHTML = `
+      <section class="md:col-span-8 md:col-start-3 px-5 md:px-0 py-16 md:py-24 text-center">
+        <div class="mx-auto w-16 h-16 rounded-full border border-ink grid place-items-center text-ink">${ic("check", "w-7 h-7")}</div>
+        <p class="eyebrow mt-8">Order ${no}</p>
+        <h1 class="mt-3 font-serif text-5xl md:text-6xl text-ink">Thank you, ${esc(first)}.</h1>
+        <p class="mt-4 text-[15px] text-taupe">Your order is confirmed. A receipt is on its way to your email and WhatsApp.</p>
+        <div class="mt-12 text-left border border-line bg-white p-6">
+          <div class="grid grid-cols-2 gap-y-2 text-sm pb-4"><span class="text-taupe">Paid with</span><span class="text-right text-ink">${esc(m.name)}</span><span class="text-taupe">Delivery</span><span class="text-right text-ink">${esc(S.deliveryDays)}</span><span class="text-taupe">Total</span><span class="text-right text-ink">RM [TOTAL]</span></div>
+          <div class="border-t border-line">${lines}</div>
+        </div>
+        <div class="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
+          <a class="btn-dark" target="_blank" rel="noopener" href="https://wa.me/${S.whatsapp}?text=${encodeURIComponent(`Hi MKE, I want to check my order ${no}.`)}">Track on WhatsApp</a>
+          <a class="btn-line" href="index.html">Continue shopping</a>
+        </div>
+      </section>`;
+    scrollTo(0, 0);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

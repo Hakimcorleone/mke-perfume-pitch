@@ -1,0 +1,11 @@
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .28em; color: #8a7d6d; font-weight: 400; }
+.btn-dark { display: inline-flex; align-items: center; justify-content: center; background: #1c1915; color: #fdfbf7; padding: 16px 34px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; transition: background .3s; }
+.btn-dark:hover { background: #3a342d; }
+.btn-line { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #1c1915; color: #1c1915; padding: 15px 33px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; transition: all .3s; }
+.btn-line:hover { background: #1c1915; color: #fdfbf7; }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+details summary::-webkit-details-marker { display: none; }
+details[open] .plus { transform: rotate(45deg); }
+input, select, textarea { font-size: 16px; }

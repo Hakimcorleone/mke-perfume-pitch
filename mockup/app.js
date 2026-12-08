@@ -1,0 +1,179 @@
+/* =========================================================
+   app.js — shared header, footer, bag drawer and bottle art.
+   Bag is saved in localStorage so it survives page changes.
+   ========================================================= */
+(function () {
+  const S = window.SHOP;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const KEY = "mke-bag-v2";
+  const bag = { items: JSON.parse(localStorage.getItem(KEY) || "[]") };
+  const save = () => { localStorage.setItem(KEY, JSON.stringify(bag.items)); renderCount(); renderDrawer(); };
+  const product = (id) => (id === S.discovery.id ? { ...S.discovery, family: "Set", type: "8 × 2 ml" } : S.products.find((p) => p.id === id));
+  const sizeLabel = (it) => (it.id === S.discovery.id ? "8 × 2 ml" : S.sizes.find((s) => s.id === it.size)?.label);
+  const priceOf = (it) => (it.id === S.discovery.id ? S.discovery.price : S.sizes.find((s) => s.id === it.size)?.price);
+  const count = () => bag.items.reduce((a, b) => a + b.qty, 0);
+
+  /* ---------- Icons ---------- */
+  const P = {
+    bag: '<path d="M6 7h12l1 14H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    menu: '<path d="M3 7h18"/><path d="M3 12h18"/><path d="M3 17h18"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    truck: '<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+    lock: '<rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    gift: '<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9"/><path d="M12 8v13"/><path d="M12 8S10 3 7.5 4.5 9 8 12 8Zm0 0s2-5 4.5-3.5S15 8 12 8Z"/>',
+    heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>',
+  };
+  const ic = (n, c = "w-5 h-5") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+
+  /* ---------- Bottle art (placeholder until real [PHOTO]) ---------- */
+  let uid = 0;
+  function bottle(p, cls = "h-full w-auto") {
+    if (p.photo) return `<img src="${esc(p.photo)}" alt="${esc(p.name)}" class="${cls} object-contain">`;
+    const g = "b" + uid++;
+    const cap = p.cap || "#1c1915", liq = p.liquid || "#efe6da";
+    const capHi = cap === "#1c1915" ? "#4a443c" : "#ffffff";
+    return `<svg viewBox="0 0 220 340" class="${cls}" role="img" aria-label="${esc(p.name)} bottle">
+      <defs>
+        <linearGradient id="${g}l" x1="0" x2="1"><stop offset="0" stop-color="${liq}" stop-opacity=".55"/><stop offset=".45" stop-color="${liq}" stop-opacity=".95"/><stop offset="1" stop-color="${liq}" stop-opacity=".6"/></linearGradient>
+        <linearGradient id="${g}c" x1="0" x2="1"><stop offset="0" stop-color="${cap}"/><stop offset=".35" stop-color="${capHi}" stop-opacity=".55"/><stop offset=".6" stop-color="${cap}"/><stop offset="1" stop-color="${cap}"/></linearGradient>
+        <radialGradient id="${g}s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5a4b3a" stop-opacity=".22"/><stop offset="1" stop-color="#5a4b3a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="110" cy="318" rx="86" ry="12" fill="url(#${g}s)"/>
+      <rect x="80" y="40" width="60" height="58" rx="3" fill="url(#${g}c)"/>
+      <rect x="94" y="96" width="32" height="18" fill="#cfc4b5"/>
+      <rect x="36" y="110" width="148" height="204" rx="10" fill="rgba(255,255,255,.55)" stroke="rgba(120,104,86,.35)" stroke-width="1.2"/>
+      <rect x="44" y="124" width="132" height="182" rx="6" fill="url(#${g}l)"/>
+      <rect x="50" y="128" width="9" height="170" rx="4.5" fill="#fff" opacity=".55"/>
+      <rect x="62" y="176" width="96" height="76" fill="#fdfbf7" stroke="rgba(28,25,21,.12)"/>
+      <text x="110" y="203" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="17" font-weight="600" letter-spacing="5" fill="#1c1915">MKE</text>
+      <line x1="94" x2="126" y1="212" y2="212" stroke="#1c1915" stroke-width=".6"/>
+      <text x="110" y="230" text-anchor="middle" font-family="Jost, sans-serif" font-size="8.5" letter-spacing="1.6" fill="#3a342d">${esc(p.name.toUpperCase()).slice(0, 18)}</text>
+      <text x="110" y="244" text-anchor="middle" font-family="Jost, sans-serif" font-size="6" letter-spacing="1.2" fill="#8a7d6d">${esc((p.type || "").toUpperCase())}</text>
+    </svg>`;
+  }
+
+  /* ---------- Toast ---------- */
+  function toast(msg) {
+    let t = $("#toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "fixed left-1/2 bottom-6 z-[90] -translate-x-1/2 bg-ink text-cream-50 text-sm px-5 py-3 transition-opacity duration-300 opacity-0 pointer-events-none"; document.body.appendChild(t); }
+    t.textContent = msg; t.style.opacity = 1; clearTimeout(t._t); t._t = setTimeout(() => (t.style.opacity = 0), 2200);
+  }
+
+  /* ---------- Header ---------- */
+  const NAV = [["Shop all", "index.html#shop"], ["Discovery Set", "index.html#discovery"], ["Find your scent", "index.html#finder"], ["Our story", "index.html#story"]];
+  function header() {
+    const el = $("#header"); if (!el) return;
+    el.innerHTML = `
+    <div class="bg-ink text-cream-100 text-[11px] tracking-[.2em] uppercase text-center py-2.5 px-4">${esc(S.freeShipping)}</div>
+    <header class="sticky top-0 z-40 bg-cream-50/95 backdrop-blur border-b border-line">
+      <div class="max-w-7xl mx-auto h-16 md:h-20 px-5 md:px-8 grid grid-cols-[1fr_auto_1fr] items-center">
+        <div class="flex items-center gap-7">
+          <button id="menuBtn" class="md:hidden -ml-1 p-1" aria-label="Menu">${ic("menu", "w-6 h-6")}</button>
+          <nav class="hidden md:flex gap-7 text-[12px] uppercase tracking-[.18em] text-ink-soft">${NAV.slice(0, 3).map(([l, h]) => `<a class="hover:text-ink transition" href="${h}">${l}</a>`).join("")}</nav>
+        </div>
+        <a href="index.html" class="font-serif text-[30px] md:text-[34px] leading-none tracking-[.32em] pl-[.32em] text-ink">MKE</a>
+        <div class="flex items-center justify-end gap-4 md:gap-5 text-ink">
+          <button class="hidden sm:block" aria-label="Search" data-mock="Search">${ic("search")}</button>
+          <button class="hidden sm:block" aria-label="Account" data-mock="Account">${ic("user")}</button>
+          <button id="bagBtn" class="relative" aria-label="Bag">${ic("bag", "w-[22px] h-[22px]")}<span id="bagCount" class="absolute -right-2 -top-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ink text-cream-50 text-[10px] grid place-items-center hidden">0</span></button>
+        </div>
+      </div>
+      <div id="mnav" class="hidden md:hidden border-t border-line bg-cream-50 px-5 pb-5">${NAV.map(([l, h]) => `<a href="${h}" class="block py-4 border-b border-line font-serif text-2xl text-ink">${l}</a>`).join("")}</div>
+    </header>`;
+    $("#menuBtn").onclick = () => $("#mnav").classList.toggle("hidden");
+    el.querySelectorAll("#mnav a").forEach((a) => (a.onclick = () => $("#mnav").classList.add("hidden")));
+    $("#bagBtn").onclick = openDrawer;
+    el.querySelectorAll("[data-mock]").forEach((b) => (b.onclick = () => toast(`${b.dataset.mock} (mockup)`)));
+  }
+
+  /* ---------- Footer ---------- */
+  function footer() {
+    const el = $("#footer"); if (!el) return;
+    el.innerHTML = `
+    <footer class="bg-cream-200 border-t border-line">
+      <div class="max-w-7xl mx-auto px-5 md:px-8 py-16 grid gap-12 md:grid-cols-12">
+        <div class="md:col-span-5">
+          <p class="font-serif text-4xl tracking-[.3em] text-ink">MKE</p>
+          <p class="mt-4 max-w-sm text-sm leading-relaxed text-taupe">Fine fragrance, made to be worn every day. [Short brand line from MKE.]</p>
+          <form id="news" class="mt-8 flex max-w-sm border-b border-ink"><input required type="email" placeholder="Your email for new launches" class="flex-1 bg-transparent py-3 text-sm placeholder:text-taupe focus:outline-none"><button class="text-[11px] uppercase tracking-[.2em]">Join</button></form>
+        </div>
+        <div class="md:col-span-2"><p class="text-[11px] uppercase tracking-[.22em] text-ink">Shop</p><ul class="mt-4 space-y-2.5 text-sm text-taupe"><li><a href="index.html#shop">All fragrances</a></li><li><a href="index.html#discovery">Discovery Set</a></li><li><a href="index.html#finder">Find your scent</a></li></ul></div>
+        <div class="md:col-span-2"><p class="text-[11px] uppercase tracking-[.22em] text-ink">Help</p><ul class="mt-4 space-y-2.5 text-sm text-taupe"><li><a href="#" data-mock="Shipping page">Shipping</a></li><li><a href="#" data-mock="Returns page">Returns</a></li><li><a href="https://wa.me/${S.whatsapp}" target="_blank" rel="noopener">WhatsApp us</a></li></ul></div>
+        <div class="md:col-span-3"><p class="text-[11px] uppercase tracking-[.22em] text-ink">We accept</p>
+          <div class="mt-4 flex flex-wrap gap-2 text-[10px] tracking-wider text-ink-soft">${["FPX", "DuitNow QR", "TNG eWallet", "GrabPay", "Visa", "Mastercard"].map((m) => `<span class="border border-line bg-cream-50 px-2.5 py-1.5">${m}</span>`).join("")}</div></div>
+      </div>
+      <div class="border-t border-line"><div class="max-w-7xl mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row justify-between gap-2 text-[11px] tracking-wider text-taupe"><span>© ${new Date().getFullYear()} ${esc(S.brandFull)}. [SSM no.]</span><span>Mockup by NEEL Advisory · <a class="underline" href="../">Pitch pack</a></span></div></div>
+    </footer>`;
+    $("#news").onsubmit = (e) => { e.preventDefault(); e.target.reset(); toast("Thank you. You are on the list."); };
+    el.querySelectorAll("[data-mock]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); toast(`${b.dataset.mock} (mockup)`); }));
+  }
+
+  /* ---------- Bag drawer ---------- */
+  function drawerShell() {
+    const d = document.createElement("div");
+    d.innerHTML = `
+      <div id="scrim" class="fixed inset-0 z-50 bg-ink/40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+      <aside id="drawer" class="fixed right-0 top-0 z-50 h-full w-full max-w-[420px] bg-cream-50 translate-x-full transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] flex flex-col"></aside>`;
+    document.body.append(...d.children);
+    $("#scrim").onclick = closeDrawer;
+    addEventListener("keydown", (e) => e.key === "Escape" && closeDrawer());
+  }
+  function openDrawer() { renderDrawer(); $("#scrim").classList.remove("opacity-0", "pointer-events-none"); $("#drawer").classList.remove("translate-x-full"); }
+  function closeDrawer() { $("#scrim")?.classList.add("opacity-0", "pointer-events-none"); $("#drawer")?.classList.add("translate-x-full"); }
+
+  function lineHTML(it, i, editable = true) {
+    const p = product(it.id);
+    return `<div class="flex gap-4 py-5 ${i ? "border-t border-line" : ""}">
+      <a href="product.html?id=${p.id === S.discovery.id ? S.products[0].id : p.id}" class="w-20 h-24 shrink-0 bg-cream-200 grid place-items-center">${p.id === S.discovery.id ? vials("h-14") : bottle(p, "h-20 w-auto")}</a>
+      <div class="flex-1 min-w-0">
+        <div class="flex justify-between gap-3"><p class="font-serif text-xl leading-tight text-ink">${esc(p.name)}</p><p class="text-sm text-ink whitespace-nowrap">RM ${esc(priceOf(it))}</p></div>
+        <p class="mt-1 text-xs text-taupe">${esc(sizeLabel(it))}</p>
+        ${editable ? `<div class="mt-3 flex items-center justify-between">
+          <div class="flex items-center border border-line"><button data-q="${i}" data-d="-1" class="w-8 h-8 grid place-items-center">${ic("minus", "w-3.5 h-3.5")}</button><span class="w-7 text-center text-sm">${it.qty}</span><button data-q="${i}" data-d="1" class="w-8 h-8 grid place-items-center">${ic("plus", "w-3.5 h-3.5")}</button></div>
+          <button data-rm="${i}" class="text-[11px] uppercase tracking-[.15em] text-taupe underline underline-offset-4">Remove</button></div>` : `<p class="mt-2 text-xs text-taupe">Qty ${it.qty}</p>`}
+      </div></div>`;
+  }
+
+  function renderDrawer() {
+    const d = $("#drawer"); if (!d) return;
+    const n = count();
+    d.innerHTML = `
+      <div class="flex items-center justify-between px-6 h-20 border-b border-line"><p class="font-serif text-2xl text-ink">Your bag <span class="text-taupe text-lg">(${n})</span></p><button id="dClose" aria-label="Close">${ic("x", "w-6 h-6")}</button></div>
+      <div class="flex-1 overflow-y-auto px-6">${n ? bag.items.map((it, i) => lineHTML(it, i)).join("") : `<div class="h-full grid place-items-center text-center"><div><p class="font-serif text-2xl text-ink">Your bag is empty</p><a href="index.html#shop" class="mt-6 inline-block border border-ink px-8 py-3.5 text-[11px] uppercase tracking-[.22em]">Shop the collection</a></div></div>`}</div>
+      ${n ? `<div class="border-t border-line px-6 pt-5 pb-6 bg-cream-100">
+        <div class="flex items-center gap-2 text-xs text-taupe">${ic("gift", "w-4 h-4")}Complimentary gift wrapping [confirm with MKE]</div>
+        <div class="mt-4 flex justify-between text-ink"><span class="text-[12px] uppercase tracking-[.2em]">Subtotal</span><span>RM [TOTAL]</span></div>
+        <p class="mt-1 text-xs text-taupe">Shipping calculated at checkout.</p>
+        <a href="checkout.html" class="mt-5 block bg-ink text-cream-50 text-center py-4 text-[12px] uppercase tracking-[.24em] hover:bg-ink-soft transition">Checkout</a>
+        <button id="dKeep" class="mt-3 w-full text-[11px] uppercase tracking-[.2em] text-taupe">Continue shopping</button></div>` : ""}`;
+    $("#dClose").onclick = closeDrawer; $("#dKeep") && ($("#dKeep").onclick = closeDrawer);
+    d.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { const it = bag.items[b.dataset.q]; it.qty = Math.max(1, Math.min(9, it.qty + +b.dataset.d)); save(); }));
+    d.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { bag.items.splice(+b.dataset.rm, 1); save(); }));
+  }
+
+  function renderCount() { const c = $("#bagCount"); if (!c) return; const n = count(); c.textContent = n; c.classList.toggle("hidden", !n); }
+
+  function add(id, size = S.defaultSize, qty = 1, open = true) {
+    const it = bag.items.find((x) => x.id === id && x.size === size);
+    it ? (it.qty = Math.min(9, it.qty + qty)) : bag.items.push({ id, size, qty });
+    save();
+    const p = product(id);
+    if (open) openDrawer(); else toast(`${p.name} added to your bag`);
+  }
+
+  function vials(cls = "h-24") {
+    const c = ["#e9dcc9", "#f1d9d4", "#eef0ec", "#d8b9a0", "#efe4e0", "#e3e6d6", "#cdb7a5", "#f4efe8"];
+    return `<svg viewBox="0 0 260 150" class="${cls}" aria-label="Discovery set">${c.map((col, i) => `<g transform="translate(${14 + i * 30} 10)"><rect x="6" y="0" width="12" height="18" rx="1.5" fill="#1c1915"/><rect x="2" y="18" width="20" height="112" rx="10" fill="rgba(255,255,255,.6)" stroke="rgba(120,104,86,.4)"/><rect x="5" y="40" width="14" height="86" rx="7" fill="${col}"/></g>`).join("")}</svg>`;
+  }
+
+  window.MKE = { $, esc, ic, bottle, vials, toast, add, bag, product, priceOf, sizeLabel, lineHTML, openDrawer, closeDrawer, clear: () => { bag.items = []; save(); } };
+  header(); footer(); drawerShell(); renderCount();
+})();
