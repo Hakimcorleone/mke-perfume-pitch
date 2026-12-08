@@ -10,10 +10,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.path.join(HERE, "shots")
 OUT = os.path.join(HERE, "..", "MKE_Perfume_Pitch.pptx")
 
-INK = RGBColor(0x05, 0x07, 0x0D); NAVY = RGBColor(0x0B, 0x15, 0x30); AZ = RGBColor(0x2F, 0x6B, 0xFF)
-ICE = RGBColor(0xCA, 0xDC, 0xFC); SKY = RGBColor(0xEE, 0xF3, 0xFF); WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-SLATE = RGBColor(0x47, 0x55, 0x69); MUTED = RGBColor(0x94, 0xA3, 0xB8); DARK = RGBColor(0x0F, 0x17, 0x2A)
-CARD_D = RGBColor(0x11, 0x1A, 0x33); LINE = RGBColor(0xDB, 0xE3, 0xF0)
+INK = RGBColor(0x1C, 0x19, 0x15); NAVY = RGBColor(0x2B, 0x26, 0x20); AZ = RGBColor(0x7D, 0x6B, 0x58)
+ICE = RGBColor(0xE6, 0xDA, 0xCB); SKY = RGBColor(0xF6, 0xF0, 0xE7); WHITE = RGBColor(0xFF, 0xFF, 0xFF); PAPER = RGBColor(0xFD, 0xFB, 0xF7)
+SLATE = RGBColor(0x3A, 0x34, 0x2D); MUTED = RGBColor(0x9A, 0x8E, 0x80); DARK = RGBColor(0x1C, 0x19, 0x15)
+CARD_D = RGBColor(0x2E, 0x29, 0x23); LINE = RGBColor(0xE5, 0xDC, 0xCF)
 HEAD, BODY = "Georgia", "Calibri"
 
 prs = Presentation(); prs.slide_width = Inches(13.333); prs.slide_height = Inches(7.5)
@@ -79,19 +79,19 @@ def footer(s, n, dark=False):
 
 # 1. Title -------------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, INK)
-circle(s, 7.6, -1.2, 7.5, RGBColor(0x0D, 0x1A, 0x3A))
+circle(s, 7.6, -1.2, 7.5, RGBColor(0x2B, 0x26, 0x20))
 label(s, 0.8, 1.6, "Proposal · NEEL Advisory", ICE)
 text(s, 0.8, 2.0, 7.9, 1.2, "MKE Perfume", size=54, color=WHITE, font=HEAD, bold=True)
-text(s, 0.8, 3.35, 6.2, 1.2, "A TikTok Shop style store, plus an AI agent that sells for you 24/7.", size=22, color=ICE)
+text(s, 0.8, 3.35, 6.2, 1.2, "A luxury online store with one-tap add to bag, plus an AI agent that sells for you 24/7.", size=22, color=ICE)
 box(s, 0.8, 4.9, 0.08, 0.9, AZ, radius=False)
 text(s, 1.05, 4.9, 5.5, 0.9, ["Prepared for: MKE Perfume", "By: Hakim, NEEL Advisory", "Date: [Meeting date]"], size=14, color=MUTED)
-phone(s, "1_feed.png", 8.9, 0.75, 6.0)
+phone(s, "1_home.png", 8.9, 0.75, 6.0)
 
 # 2. His goal ----------------------------------------------------------
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-title(s, "Shop like TikTok Shop, on his own site", "His goal")
-goals = [("1", "Products first", "No long homepage. The first thing a customer sees is a perfume they can buy."),
-         ("2", "One tap to cart", "Add to cart and Buy now on every product. Pick size and quantity, done."),
+s = prs.slides.add_slide(BLANK); bg(s, PAPER)
+title(s, "Luxury store, one-tap buying", "His goal")
+goals = [("1", "Feels premium", "Cream and white, fine type, lots of space. A store that looks like the price of the bottle."),
+         ("2", "One tap to bag", "Quick add on every bottle. The bag slides open. Checkout is one more tap."),
          ("3", "Pay the Malaysian way", "FPX, DuitNow QR, Touch 'n Go, GrabPay and cards."),
          ("4", "Room to grow", "Perfume now. More products later on the same store.")]
 for i, (n, h, d) in enumerate(goals):
@@ -99,16 +99,16 @@ for i, (n, h, d) in enumerate(goals):
     circle(s, 0.75, y, 0.62, AZ); text(s, 0.75, y, 0.62, 0.62, n, size=18, color=WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     text(s, 1.6, y - 0.02, 6, 0.4, h, size=19, color=DARK, bold=True)
     text(s, 1.6, y + 0.38, 6.2, 0.7, d, size=14, color=SLATE)
-b = box(s, 8.4, 2.0, 4.2, 4.5, NAVY)
+b = box(s, 8.4, 2.0, 4.2, 4.5, INK)
 text(s, 8.85, 2.45, 3.4, 0.4, "WHY THIS WORKS", size=11, color=ICE, bold=True)
-text(s, 8.85, 2.95, 3.4, 2.4, "His buyers already shop on TikTok. A store that feels the same means fewer steps between seeing a scent and paying for it.", size=19, color=WHITE, font=HEAD)
+text(s, 8.85, 2.95, 3.4, 2.4, "Perfume is a trust buy. A calm, premium store earns it, and one-tap add to bag keeps buying as easy as TikTok Shop.", size=19, color=WHITE, font=HEAD)
 text(s, 8.85, 5.5, 3.4, 0.8, "And he owns the customer list, not the platform.", size=14, color=ICE)
 footer(s, 2)
 
 # 3. Mockup screens ----------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, INK)
 title(s, "The mockup", "Live demo on your phone", dark=True)
-shots = [("1_feed.png", "Swipe feed"), ("2_size.png", "Pick size + qty"), ("3_checkout.png", "Checkout"), ("4_payment.png", "Payment"), ("6_success.png", "Order confirmed")]
+shots = [("1_home.png", "Home"), ("2_shop.png", "Quick add"), ("4_product.png", "Product page"), ("5_checkout.png", "Payment"), ("6_success.png", "Confirmed")]
 x = 0.75
 for img, cap in shots:
     w = phone(s, img, x, 1.85, 4.55)
@@ -119,9 +119,9 @@ text(s, 0.7, 7.0, 12, 0.3, "hakimcorleone.github.io/mke-perfume-pitch/mockup  ·
 # 4. Customer journey --------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, SKY)
 title(s, "From scroll to paid in under a minute", "Customer journey")
-steps = [("See", "Opens the link from TikTok, IG or WhatsApp. A perfume fills the screen."),
-         ("Swipe", "Swipes up for the next scent. Likes or shares the ones they want."),
-         ("Tap", "Add to cart or Buy now. Picks size and quantity in a pop-up sheet."),
+steps = [("See", "Opens the link from TikTok, IG or WhatsApp and lands on the collection."),
+         ("Browse", "Filters by scent family, or uses the scent finder to get 1 to 2 picks."),
+         ("Tap", "Add to bag on any bottle. Or open the product to pick 30, 50 or 100 ml."),
          ("Pay", "FPX, DuitNow QR, TNG, GrabPay or card on a secure gateway page."),
          ("Track", "Gets an order number, receipt and WhatsApp updates.")]
 for i, (h, d) in enumerate(steps):
@@ -137,11 +137,11 @@ text(s, 0.7, 6.25, 12, 0.4, [("The AI agent covers the gaps: questions before bu
 footer(s, 4)
 
 # 5. Payment pick ------------------------------------------------------
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
+s = prs.slides.add_slide(BLANK); bg(s, PAPER)
 title(s, "Payment: custom site + Billplz", "Our pick")
 b = box(s, 0.7, 1.95, 4.6, 4.75, NAVY)
 text(s, 1.1, 2.3, 3.9, 0.4, "WHY", size=11, color=ICE, bold=True)
-text(s, 1.1, 2.7, 3.9, 3.9, ["Full control of the swipe feed and checkout.",
+text(s, 1.1, 2.7, 3.9, 3.9, ["Full control of the luxury look and checkout.",
                             ("One account: FPX, DuitNow QR, TNG, GrabPay, cards.", {"before": 10}),
                             ("RM0 monthly on Basic. RM1.25 per FPX payment.", {"before": 10}),
                             ("No 2% platform cut like Shopify.", {"before": 10})], size=17, color=WHITE)
@@ -184,13 +184,13 @@ y = 2.55
 for ai, t in chat:
     w = 3.4; x = 8.45 if ai else 9.0
     h = 0.42 + 0.24 * (len(t) // 34)
-    bb = box(s, x, y, w, h, RGBColor(0x20, 0x2C, 0x33) if ai else RGBColor(0x0E, 0x4A, 0x8C))
+    bb = box(s, x, y, w, h, RGBColor(0x20, 0x2C, 0x33) if ai else RGBColor(0x00, 0x5C, 0x4B))
     text(s, x + 0.15, y + 0.09, w - 0.3, h - 0.1, t, size=11, color=WHITE)
     y += h + 0.15
 text(s, 0.7, 6.75, 7, 0.3, "Hard cases and complaints go to the owner on WhatsApp.", size=12, color=MUTED)
 
 # 7. Packages ----------------------------------------------------------
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
+s = prs.slides.add_slide(BLANK); bg(s, PAPER)
 title(s, "Packages", "Pricing")
 pk = [("Website", "RM600", "one-time", ["TikTok-style swipe store", "Cart, size and quantity sheet", "Checkout + payment gateway", "Mobile-first, fast loading", "Order alerts to WhatsApp / email"], False),
       ("Website + AI agent", "RM1,200", "one-time", ["Everything in Website", "AI agent on WhatsApp, IG and web", "Scent finder from his catalogue", "Order status + cart follow-up", "Lead sheet + caption writer"], True)]
@@ -216,7 +216,7 @@ text(s, mx + 0.35, 6.25, 3, 0.4, "Website-only: hosting only.", size=11, color=S
 footer(s, 7)
 
 # 8. Hosting plan ------------------------------------------------------
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
+s = prs.slides.add_slide(BLANK); bg(s, PAPER)
 title(s, "Start small, grow when sales grow", "Hosting plan")
 stages = [("Stage 1 · Now", "Normal hosting", ["Website on standard hosting", "Gateway handles payments", "Cost: [RM XX] / month"], NAVY, WHITE, ICE),
           ("Stage 2 · When traffic grows", "VPS + CDN", ["Own server for more visitors", "CDN serves photos fast across MY", "Same site, no rebuild"], SKY, DARK, SLATE)]
@@ -250,7 +250,7 @@ footer(s, 9)
 
 # 10. Contact ----------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, INK)
-circle(s, -2.5, 3.2, 7, RGBColor(0x0D, 0x1A, 0x3A))
+circle(s, -2.5, 3.2, 7, RGBColor(0x2B, 0x26, 0x20))
 label(s, 0.8, 1.7, "Next step", ICE)
 text(s, 0.8, 2.1, 8.3, 1.0, "Let's build MKE's store", size=40, color=WHITE, font=HEAD, bold=True)
 text(s, 0.8, 3.3, 6.5, 0.9, "Send photos, prices and logo. We start Week 1 the same day.", size=18, color=ICE)

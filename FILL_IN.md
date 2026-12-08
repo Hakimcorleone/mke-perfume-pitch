@@ -8,7 +8,7 @@
 - [ ] Decide: is RM100 AI / RM50 server per month final? (slide 7 says "~")
 
 ## From the client (MKE Perfume)
-- [ ] Logo and brand colours (we used blue on black for now)
+- [ ] Logo and brand colours (mockup uses cream, white and charcoal)
 - [ ] Product photos `[PHOTO]`: one clean photo per bottle, portrait, dark or plain background
 - [ ] Product list: real names, type (EDP/EDT/Extrait), 3 notes each, short mood line
 - [ ] Sizes and prices `[PRICE]` for each size (30 / 50 / 100 ml or his sizes)
@@ -22,6 +22,11 @@
 - [ ] Instagram + TikTok accounts to connect to the AI agent
 
 ## Where to edit
-- Products, sizes, prices, WhatsApp: `mockup/data.js`
+- Products, sizes, prices, WhatsApp, photos: `mockup/data.js` (colours: `mockup/theme.js`)
 - Payment fees page: `payment.html` (fees checked 8 Dec 2026, before SST)
 - Deck: `MKE_Perfume_Pitch.pptx` (build script `deck/build_deck.py`)
+
+## Also from the client
+- [ ] Brand story (2 to 3 short paragraphs) for "Our story"
+- [ ] Free delivery threshold `RM [XX]` and whether gift wrapping is offered
+- [ ] SSM number for the footer
