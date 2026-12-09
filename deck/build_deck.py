@@ -254,7 +254,7 @@ circle(s, -2.5, 3.2, 7, RGBColor(0x2B, 0x26, 0x20))
 label(s, 0.8, 1.7, "Next step", ICE)
 text(s, 0.8, 2.1, 8.3, 1.0, "Let's build MKE's store", size=40, color=WHITE, font=HEAD, bold=True)
 text(s, 0.8, 3.3, 6.5, 0.9, "Send photos, prices and logo. We start Week 1 the same day.", size=18, color=ICE)
-info = [("Hakim", "Wartel Trading (AS0510963-V)"), ("Email", "[Wartel email]"), ("WhatsApp", "018-695 9795"), ("Demo", "hakimcorleone.github.io/mke-perfume-pitch")]
+info = [("Hakim", "Wartel Trading (AS0510963-V)"), ("Email", "hakimshaisham02@gmail.com"), ("WhatsApp", "018-695 9795"), ("Demo", "hakimcorleone.github.io/mke-perfume-pitch")]
 for i, (k, v) in enumerate(info):
     y = 4.5 + i * 0.5
     text(s, 0.8, y, 1.6, 0.4, k, size=14, color=MUTED, bold=True)

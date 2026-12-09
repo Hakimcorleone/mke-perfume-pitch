@@ -2,7 +2,7 @@
 
 ## Before the meeting (deck + pages)
 - [ ] Hosting price per month: `[RM XX]` (deck slide 7 and 8, payment.html)
-- [ ] Wartel email on the Contact slide: `[Wartel email]`
+- [x] Contact email: hakimshaisham02@gmail.com
 - [ ] Timeline: confirm 4 weeks is OK for you (slide 9)
 - [ ] Shopify theme work cost, if you want to show it: `[RM XX]` (payment.html)
 - [ ] Decide: is RM100 AI / RM50 server per month final? (slide 7 says "~")

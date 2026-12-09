@@ -273,7 +273,7 @@ picture_cover(s, os.path.join(IMG, "hero.jpg"), 8.2, 0, 5.133, 7.5)
 eyebrow(s, 0.85, 1.6, "Next step", MUTE)
 T(s, 0.85, 2.05, 7.2, 0.9, "Let's build MKE's store.", size=36, color=PAPER, font=SERIF)
 T(s, 0.85, 3.2, 6.6, 0.9, "Pick a package, send photos, prices and logo, and we start the same week.", size=15, color=SAND, ls=1.2)
-info = [("Payment", "50% deposit to start, balance at launch"), ("Contact", "Hakim · Wartel Trading (AS0510963-V)"), ("Email", "[Wartel email]"), ("WhatsApp", "018-695 9795")]
+info = [("Payment", "50% deposit to start, balance at launch"), ("Contact", "Hakim · Wartel Trading (AS0510963-V)"), ("Email", "hakimshaisham02@gmail.com"), ("WhatsApp", "018-695 9795")]
 for i, (k, v) in enumerate(info):
     y = 4.45 + i * 0.48
     T(s, 0.85, y, 1.6, 0.4, k.upper(), size=9.5, color=MUTE)
