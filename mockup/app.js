@@ -110,7 +110,7 @@
         <div class="md:col-span-3"><p class="text-[11px] uppercase tracking-[.22em] text-ink">We accept</p>
           <div class="mt-4 flex flex-wrap gap-2 text-[10px] tracking-wider text-ink-soft">${["FPX", "DuitNow QR", "TNG eWallet", "GrabPay", "Visa", "Mastercard"].map((m) => `<span class="border border-line bg-cream-50 px-2.5 py-1.5">${m}</span>`).join("")}</div></div>
       </div>
-      <div class="border-t border-line"><div class="max-w-7xl mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row justify-between gap-2 text-[11px] tracking-wider text-taupe"><span>© ${new Date().getFullYear()} ${esc(S.brandFull)}. [SSM no.]</span><span>Mockup by NEEL Advisory · <a class="underline" href="../">Pitch pack</a></span></div></div>
+      <div class="border-t border-line"><div class="max-w-7xl mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row justify-between gap-2 text-[11px] tracking-wider text-taupe"><span>© ${new Date().getFullYear()} ${esc(S.brandFull)}. [SSM no.]</span><span>Mockup by Wartel Trading · <a class="underline" href="../">Pitch pack</a></span></div></div>
     </footer>`;
     $("#news").onsubmit = (e) => { e.preventDefault(); e.target.reset(); toast("Thank you. You are on the list."); };
     el.querySelectorAll("[data-mock]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); toast(`${b.dataset.mock} (mockup)`); }));

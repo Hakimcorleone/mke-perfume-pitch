@@ -69,7 +69,7 @@ def heading(s, eb, title, dark=False, y=0.6, w=11.8, size=34):
 
 def footer(s, n, dark=False):
     c = MUTE if dark else TAUPE
-    t = T(s, 0.75, 7.0, 6, 0.25, "MKE PERFUME  ·  NEEL ADVISORY", size=8.5, color=c)
+    t = T(s, 0.75, 7.0, 6, 0.25, "MKE PERFUME  ·  WARTEL TRADING", size=8.5, color=c)
     t.text_frame.paragraphs[0].runs[0].font._element.set("spc", "200")
     T(s, 11.85, 7.0, 0.75, 0.25, f"{n:02d}", size=9, color=c, align=PP_ALIGN.RIGHT)
 
@@ -103,7 +103,7 @@ eyebrow(s, 0.85, 1.55, "Proposal · Packages & pricing")
 T(s, 0.85, 2.0, 6.2, 1.5, "MKE Perfume", size=60, color=INK, font=SERIF)
 T(s, 0.85, 3.25, 5.8, 1.3, "A luxury online store, and an AI agent that helps the business sell, reply and follow up.", size=18, color=TAUPE, font=SERIF, ls=1.2)
 hline(s, 0.85, 4.9, 1.0, INK)
-T(s, 0.85, 5.15, 5.5, 1.2, ["Prepared for: MKE Perfume", ("By: Hakim, NEEL Advisory", {"before": 3}), ("[Meeting date]", {"before": 3})], size=12, color=SOFT)
+T(s, 0.85, 5.15, 5.5, 1.2, ["Prepared for: MKE Perfume", ("By: Hakim, Wartel Trading", {"before": 3}), ("[Meeting date]", {"before": 3})], size=12, color=SOFT)
 
 # 02 What MKE wants ------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, PAPER)
@@ -273,7 +273,7 @@ picture_cover(s, os.path.join(IMG, "hero.jpg"), 8.2, 0, 5.133, 7.5)
 eyebrow(s, 0.85, 1.6, "Next step", MUTE)
 T(s, 0.85, 2.05, 7.2, 0.9, "Let's build MKE's store.", size=36, color=PAPER, font=SERIF)
 T(s, 0.85, 3.2, 6.6, 0.9, "Pick a package, send photos, prices and logo, and we start the same week.", size=15, color=SAND, ls=1.2)
-info = [("Payment", "[50%] deposit to start, balance at launch"), ("Contact", "Hakim · NEEL Advisory"), ("Email", "info@neeladvisory.my"), ("WhatsApp", "[Your phone]")]
+info = [("Payment", "50% deposit to start, balance at launch"), ("Contact", "Hakim · Wartel Trading (AS0510963-V)"), ("Email", "[Wartel email]"), ("WhatsApp", "018-695 9795")]
 for i, (k, v) in enumerate(info):
     y = 4.45 + i * 0.48
     T(s, 0.85, y, 1.6, 0.4, k.upper(), size=9.5, color=MUTE)

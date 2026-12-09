@@ -73,18 +73,18 @@ def phone(s, img, x, y, h):
 
 
 def footer(s, n, dark=False):
-    text(s, 0.7, 7.0, 6, 0.3, "MKE Perfume · Pitch by NEEL Advisory", size=10, color=MUTED)
+    text(s, 0.7, 7.0, 6, 0.3, "MKE Perfume · Pitch by Wartel Trading", size=10, color=MUTED)
     text(s, 11.6, 7.0, 1, 0.3, str(n), size=10, color=MUTED, align=PP_ALIGN.RIGHT)
 
 
 # 1. Title -------------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, INK)
 circle(s, 7.6, -1.2, 7.5, RGBColor(0x2B, 0x26, 0x20))
-label(s, 0.8, 1.6, "Proposal · NEEL Advisory", ICE)
+label(s, 0.8, 1.6, "Proposal · Wartel Trading", ICE)
 text(s, 0.8, 2.0, 7.9, 1.2, "MKE Perfume", size=54, color=WHITE, font=HEAD, bold=True)
 text(s, 0.8, 3.35, 6.2, 1.2, "A luxury online store with one-tap add to bag, plus an AI agent that sells for you 24/7.", size=22, color=ICE)
 box(s, 0.8, 4.9, 0.08, 0.9, AZ, radius=False)
-text(s, 1.05, 4.9, 5.5, 0.9, ["Prepared for: MKE Perfume", "By: Hakim, NEEL Advisory", "Date: [Meeting date]"], size=14, color=MUTED)
+text(s, 1.05, 4.9, 5.5, 0.9, ["Prepared for: MKE Perfume", "By: Hakim, Wartel Trading", "Date: [Meeting date]"], size=14, color=MUTED)
 phone(s, "1_home.png", 8.9, 0.75, 6.0)
 
 # 2. His goal ----------------------------------------------------------
@@ -254,7 +254,7 @@ circle(s, -2.5, 3.2, 7, RGBColor(0x2B, 0x26, 0x20))
 label(s, 0.8, 1.7, "Next step", ICE)
 text(s, 0.8, 2.1, 8.3, 1.0, "Let's build MKE's store", size=40, color=WHITE, font=HEAD, bold=True)
 text(s, 0.8, 3.3, 6.5, 0.9, "Send photos, prices and logo. We start Week 1 the same day.", size=18, color=ICE)
-info = [("Hakim", "NEEL Advisory"), ("Email", "info@neeladvisory.my"), ("WhatsApp", "[Your phone]"), ("Demo", "hakimcorleone.github.io/mke-perfume-pitch")]
+info = [("Hakim", "Wartel Trading (AS0510963-V)"), ("Email", "[Wartel email]"), ("WhatsApp", "018-695 9795"), ("Demo", "hakimcorleone.github.io/mke-perfume-pitch")]
 for i, (k, v) in enumerate(info):
     y = 4.5 + i * 0.5
     text(s, 0.8, y, 1.6, 0.4, k, size=14, color=MUTED, bold=True)
