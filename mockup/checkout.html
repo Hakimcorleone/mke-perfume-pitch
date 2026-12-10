@@ -31,7 +31,7 @@
 <script src="app.js"></script>
 <script>
 (function () {
-  const S = SHOP, { $, esc, ic, toast, bag, lineHTML, clear } = MKE;
+  const S = SHOP, { $, esc, ic, toast, bag, lineHTML, clear, money2, subtotal, shippingText, totalText } = MKE;
   $("#secure").innerHTML = `<span class="inline-flex items-center gap-1.5">${ic("lock", "w-3.5 h-3.5")}<span class="hidden sm:inline">Secure checkout</span></span>`;
   let pay = "fpx";
   const marks = { fpx: "FPX", duitnow: "DuitNow", tng: "TNG", grab: "Grab", card: "VISA · MC" };
@@ -46,8 +46,8 @@
       <p class="text-[11px] uppercase tracking-[.22em] text-ink">Order summary</p>
       <div class="mt-2">${bag.items.map((it, i) => lineHTML(it, i, false)).join("")}</div>
       <div class="flex gap-2 py-4 border-t border-line"><input aria-label="Gift or discount code" placeholder="Gift or discount code" class="fld !py-3 flex-1 min-w-0"><button type="button" id="codeBtn" class="border border-ink px-5 text-[11px] uppercase tracking-[.2em] text-ink">Apply</button></div>
-      <div class="space-y-2 py-4 border-t border-line text-sm"><div class="flex justify-between"><span>Subtotal</span><span class="text-ink">RM [TOTAL]</span></div><div class="flex justify-between"><span>Shipping fee</span><span class="text-ink">${esc(S.shipping)}</span></div></div>
-      <div class="flex justify-between items-baseline py-4 border-t border-line"><span class="text-[12px] uppercase tracking-[.22em] text-ink">Total</span><span class="font-serif text-3xl text-ink">RM [TOTAL]</span></div>
+      <div class="space-y-2 py-4 border-t border-line text-sm"><div class="flex justify-between"><span>Subtotal</span><span class="text-ink">${money2(subtotal())}</span></div><div class="flex justify-between"><span>Shipping fee</span><span class="text-ink">${esc(shippingText())}</span></div></div>
+      <div class="flex justify-between items-baseline py-4 border-t border-line"><span class="text-[12px] uppercase tracking-[.22em] text-ink">Total</span><span class="font-serif text-2xl text-ink text-right">${esc(totalText())}</span></div>
     </div>`;
 
   function extra() {
@@ -59,7 +59,7 @@
   function render() {
     $("#page").innerHTML = `
       <aside class="md:col-span-5 md:order-2 md:pt-12 md:sticky md:top-0 self-start">
-        <details class="md:hidden border-b border-line" id="sumMobile"><summary class="list-none flex justify-between items-center px-5 py-4 bg-cream-100 text-sm text-ink cursor-pointer"><span>Show order summary (${bag.items.reduce((a, b) => a + b.qty, 0)})</span><span>RM [TOTAL]</span></summary>${summary()}</details>
+        <details class="md:hidden border-b border-line" id="sumMobile"><summary class="list-none flex justify-between items-center px-5 py-4 bg-cream-100 text-sm text-ink cursor-pointer"><span>Show order summary (${bag.items.reduce((a, b) => a + b.qty, 0)})</span><span>${esc(totalText())}</span></summary>${summary()}</details>
         <div class="hidden md:block">${summary()}</div>
       </aside>
       <form id="co" class="md:col-span-7 md:order-1 px-5 md:px-0 py-10 md:py-12 space-y-12" novalidate>
@@ -91,9 +91,9 @@
         <section aria-labelledby="revH" class="!mt-14 border-t border-line pt-8">
           <h2 id="revH" class="text-[11px] uppercase tracking-[.22em] text-ink">Before you pay</h2>
           <div class="mt-4 space-y-2 text-sm">
-            <div class="flex justify-between"><span>Subtotal</span><span class="text-ink">RM [TOTAL]</span></div>
-            <div class="flex justify-between"><span>Shipping fee (${esc(S.deliveryDays)})</span><span class="text-ink">${esc(S.shipping)}</span></div>
-            <div class="flex justify-between items-baseline pt-3 border-t border-line"><span class="text-[12px] uppercase tracking-[.22em] text-ink">Total to pay</span><span class="font-serif text-2xl text-ink">RM [TOTAL]</span></div>
+            <div class="flex justify-between"><span>Subtotal</span><span class="text-ink">${money2(subtotal())}</span></div>
+            <div class="flex justify-between"><span>Shipping fee (${esc(S.deliveryDays)})</span><span class="text-ink">${esc(shippingText())}</span></div>
+            <div class="flex justify-between items-baseline pt-3 border-t border-line"><span class="text-[12px] uppercase tracking-[.22em] text-ink">Total to pay</span><span class="font-serif text-2xl text-ink text-right">${esc(totalText())}</span></div>
           </div>
           <p class="mt-3 text-xs leading-relaxed text-taupe">Prices are in RM and include all charges. Unopened items can be returned within ${esc(S.returnDays)} days. Read our <a class="underline underline-offset-2 text-ink" href="refund.html" target="_blank" rel="noopener">Refund policy</a> and <a class="underline underline-offset-2 text-ink" href="shipping.html" target="_blank" rel="noopener">Shipping</a> details.</p>
           <div class="mt-6 space-y-4 text-sm">
@@ -102,7 +102,7 @@
             <label class="flex items-start gap-3 cursor-pointer"><input type="checkbox" name="news" class="accent-[#1c1915] w-4 h-4 mt-0.5 shrink-0"><span>Send me news and offers by email. <span class="text-taupe">(Optional. Unsubscribe any time.)</span></span></label>
           </div>
         </section>
-        <button class="btn-dark w-full h-16 !py-0 !text-[12px] !mt-8">Pay RM [TOTAL]</button>
+        <button class="btn-dark w-full h-16 !py-0 !text-[12px] !mt-8">Pay ${esc(totalText())}</button>
         <p class="!mt-4 text-center text-[11px] text-taupe">Mockup: no real payment is made.</p>
       </form>`;
     const f = $("#co");
@@ -128,7 +128,7 @@
         if (inF) { const ax = x % 18 === x ? x : x - 18, ay = y % 18 === y ? y : y - 18; on = ax === 0 || ax === 6 || ay === 0 || ay === 6 || (ax > 1 && ax < 5 && ay > 1 && ay < 5); }
         if (on) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
       }
-      o.innerHTML = `<div class="max-w-sm w-full"><p class="eyebrow">DuitNow QR</p><p class="mt-3 font-serif text-4xl text-ink">Scan to pay</p><p class="mt-1 text-sm">RM [TOTAL]</p>
+      o.innerHTML = `<div class="max-w-sm w-full"><p class="eyebrow">DuitNow QR</p><p class="mt-3 font-serif text-4xl text-ink">Scan to pay</p><p class="mt-1 text-sm">${esc(totalText())}</p>
         <div class="mt-8 mx-auto w-60 bg-white border border-line p-5"><svg viewBox="-1 -1 27 27" fill="#1c1915" role="img" aria-label="Sample DuitNow QR code, not payable">${cells}</svg></div>
         <p class="mt-5 text-xs text-taupe">Open any banking or e-wallet app and scan. Sample QR, not payable.</p>
         <button id="paid" class="btn-dark w-full mt-8">I have paid</button><button id="cancel" class="mt-4 text-[11px] uppercase tracking-[.2em] text-taupe">Cancel</button></div>`;
@@ -142,7 +142,7 @@
 
   function done() {
     const f = $("#co"), no = "MKE-" + String(Date.now()).slice(-6), m = S.payments.find((x) => x.id === pay), first = f.name.value.trim().split(" ")[0];
-    const lines = bag.items.map((it, i) => lineHTML(it, i, false)).join("");
+    const lines = bag.items.map((it, i) => lineHTML(it, i, false)).join(""), total = totalText();
     $("#overlay").classList.replace("flex", "hidden");
     clear();
     $("#page").innerHTML = `
@@ -152,7 +152,7 @@
         <h1 class="mt-3 font-serif text-5xl md:text-6xl text-ink">Thank you, ${esc(first)}.</h1>
         <p class="mt-4 text-[15px] text-taupe">Your order is confirmed. A receipt is on its way to your email and WhatsApp.</p>
         <div class="mt-12 text-left border border-line bg-white p-6">
-          <div class="grid grid-cols-2 gap-y-2 text-sm pb-4"><span class="text-taupe">Paid with</span><span class="text-right text-ink">${esc(m.name)}</span><span class="text-taupe">Delivery</span><span class="text-right text-ink">${esc(S.deliveryDays)}</span><span class="text-taupe">Total</span><span class="text-right text-ink">RM [TOTAL]</span></div>
+          <div class="grid grid-cols-2 gap-y-2 text-sm pb-4"><span class="text-taupe">Paid with</span><span class="text-right text-ink">${esc(m.name)}</span><span class="text-taupe">Delivery</span><span class="text-right text-ink">${esc(S.deliveryDays)}</span><span class="text-taupe">Total</span><span class="text-right text-ink">${esc(total)}</span></div>
           <div class="border-t border-line">${lines}</div>
         </div>
         <div class="mt-10 flex flex-col sm:flex-row gap-3 justify-center">

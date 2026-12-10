@@ -7,11 +7,22 @@
 - [ ] Shopify theme work cost, if you want to show it: `[RM XX]` (payment.html)
 - [ ] Decide: is RM100 AI / RM50 server per month final? (slide 7 says "~")
 
+## Real catalogue (added from MKE's TikTok Shop, Dec 2026)
+The mockup now uses MKE's real products, photos and shop prices (`mockup/data.js`).
+- 26 MKE Signature (Extrait de Parfum 30 ml, RM 45, was RM 55), 6 Café Collection, Café Tester Set (RM 39), Noir Privé 15 ml (RM 25), Raudhah Al Madinah (RM 19), Signature Black Bottle last stock (RM 29)
+- Bundles: Mix & Match any 2 × 30 ml (RM 85), 3 + 1 Scent Bundle (RM 109)
+- Prices are the shop's own prices on the photos, not TikTok 12.12 campaign prices (RM 44.99 etc.)
+- [ ] Café Collection sizes and price per size. TikTok shows "from RM 7 (was RM 9)" and the photo says 50 ml. 6 × RM 9 = RM 54, the tester set's normal price, so RM 7 may be the 3 ml size. Confirm.
+- [ ] Raudhah Al Madinah size
+- [ ] Which scents the Black Bottle clearance comes in
+- [ ] Which scents can go into the bundles (mockup allows all 26 Signature scents) and whether the 3 + 1 bundle uses the wooden-cap bottle
+- [ ] "Was" prices (RM 55 etc.) must be real prices MKE charged before, or the crossed-out price can mislead buyers. Remove `was` in `data.js` if not.
+- [ ] Notes (top, heart, base) and a one-line description for every scent
+- [ ] Full-size product photos: current ones are cropped from TikTok screenshots (about 270 to 320 px, upscaled), so they look soft on big screens
+
 ## From the client (MKE Perfume)
 - [ ] Logo and brand colours (mockup uses cream, white and charcoal)
-- [ ] Product photos `[PHOTO]`: one clean photo per bottle, portrait, dark or plain background
-- [ ] Product list: real names, type (EDP/EDT/Extrait), 3 notes each, short mood line
-- [ ] Sizes and prices `[PRICE]` for each size (30 / 50 / 100 ml or his sizes)
+- [ ] High-resolution product photos, one clean photo per bottle (see above)
 - [ ] Shipping fee West / East Malaysia `[SHIPPING]`, delivery days `[X]`, order cut-off time `[time]`
 - [ ] WhatsApp business number (mockup uses 60123456789)
 - [ ] Domain name `[site]` (e.g. mkeperfume.com.my) or let us buy one

@@ -6,13 +6,24 @@
   const S = window.SHOP;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const KEY = "mke-bag-v2";
+  const KEY = "mke-bag-v3";
   const bag = { items: JSON.parse(localStorage.getItem(KEY) || "[]") };
   const save = () => { localStorage.setItem(KEY, JSON.stringify(bag.items)); renderCount(); renderDrawer(); };
-  const product = (id) => (id === S.discovery.id ? { ...S.discovery, family: "Set", type: "8 × 2 ml" } : S.products.find((p) => p.id === id));
-  const sizeLabel = (it) => (it.id === S.discovery.id ? "8 × 2 ml" : S.sizes.find((s) => s.id === it.size)?.label);
-  const priceOf = (it) => (it.id === S.discovery.id ? S.discovery.price : S.sizes.find((s) => s.id === it.size)?.price);
+  const product = (id) => S.products.find((p) => p.id === id);
+  const sizeOf = (it) => { const p = product(it.id); return p?.sizes.find((s) => s.id === it.size) || p?.sizes[0]; };
+  const sizeLabel = (it) => sizeOf(it)?.label;
+  const priceOf = (it) => sizeOf(it)?.price;
+  const money = (n) => (typeof n === "number" ? "RM " + (Number.isInteger(n) ? n : n.toFixed(2)) : "RM [PRICE]");
+  const money2 = (n) => "RM " + n.toFixed(2);
+  const collection = (id) => S.collections.find((c) => c.id === id);
   const count = () => bag.items.reduce((a, b) => a + b.qty, 0);
+  bag.items = bag.items.filter((it) => product(it.id));
+  const subtotal = () => bag.items.reduce((a, it) => a + (priceOf(it) || 0) * it.qty, 0);
+  const shippingText = () => (typeof S.shippingFee === "number" ? money2(S.shippingFee) : S.shipping);
+  const totalText = () => (typeof S.shippingFee === "number" ? money2(subtotal() + S.shippingFee) : `${money2(subtotal())} + shipping`);
+  /* price with the normal price crossed out */
+  const priceHTML = (sz, big = "") => `<span class="${big}text-ink">${money(sz.price)}</span>${sz.was ? ` <s class="ml-1.5 text-taupe text-[0.85em]" aria-label="Normal price ${money(sz.was)}">${money(sz.was)}</s>` : ""}`;
+  const fromPrice = (p) => p.sizes.reduce((a, b) => (b.price < a.price ? b : a), p.sizes[0]);
 
   /* ---------- Icons ---------- */
   const P = {
@@ -33,10 +44,16 @@
   };
   const ic = (n, c = "w-5 h-5") => `<svg class="${c}" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
 
-  /* ---------- Bottle art (placeholder until real [PHOTO]) ---------- */
+  /* ---------- Product photo (falls back to drawn bottle) ---------- */
+  const altOf = (p) => `${p.name}, ${collection(p.collection)?.name || "MKE"} ${p.sizes[0].label}`.replace(/\[|\]/g, "");
+  function photo(p, cls = "w-full h-full object-cover", eager = false) {
+    if (!p.img) return bottle(p, "h-[86%] w-auto");
+    return `<img src="${esc(p.img)}" alt="${esc(altOf(p))}" class="${cls}" ${eager ? "" : 'loading="lazy"'} decoding="async" width="900" height="900">`;
+  }
+
+  /* ---------- Bottle art (placeholder when a product has no photo) ---------- */
   let uid = 0;
   function bottle(p, cls = "h-full w-auto") {
-    if (p.photo) return `<img src="${esc(p.photo)}" alt="${esc(p.name)}" class="${cls} object-contain">`;
     const g = "b" + uid++;
     const cap = p.cap || "#1c1915", liq = p.liquid || "#efe6da";
     const capHi = cap === "#1c1915" ? "#4a443c" : "#ffffff";
@@ -68,7 +85,7 @@
   }
 
   /* ---------- Header ---------- */
-  const NAV = [["Shop all", "index.html#shop"], ["Discovery Set", "index.html#discovery"], ["Find your scent", "index.html#finder"], ["Our story", "index.html#story"]];
+  const NAV = [["Shop all", "index.html#shop"], ["Bundles & sets", "index.html#sets"], ["Where to start", "index.html#finder"], ["Our story", "index.html#story"]];
   function header() {
     const el = $("#header"); if (!el) return;
     el.innerHTML = `
@@ -114,7 +131,7 @@
             <p id="newsNote" class="mt-3 text-xs leading-relaxed text-taupe">By joining, you agree to get emails from ${esc(S.brandFull)} about new launches and offers. Every email has an unsubscribe link. See our <a class="underline underline-offset-2 text-ink" href="privacy.html">Privacy policy</a>.</p>
           </form>
         </div>
-        ${col("Shop", [["All fragrances", "index.html#shop"], ["Discovery Set", "index.html#discovery"], ["Find your scent", "index.html#finder"]])}
+        ${col("Shop", [["All fragrances", "index.html#shop"], ["Bundles & sets", "index.html#sets"], ["Café Tester Set", "product.html?id=tester-set"]])}
         ${col("Help", [["Shipping", "shipping.html"], ["Refunds & returns", "refund.html"], ["WhatsApp us", `https://wa.me/${S.whatsapp}`, 1]])}
         <div class="md:col-span-3"><p class="text-[11px] uppercase tracking-[.22em] text-ink">Legal</p><ul class="mt-4 space-y-2.5 text-sm text-taupe"><li><a class="hover:text-ink transition" href="terms.html">Terms of sale</a></li><li><a class="hover:text-ink transition" href="privacy.html">Privacy policy</a></li><li><a class="hover:text-ink transition" href="privacy.html#delete">Delete my data</a></li></ul></div>
       </div>
@@ -176,10 +193,11 @@
   function lineHTML(it, i, editable = true) {
     const p = product(it.id);
     return `<div class="flex gap-4 py-5 ${i ? "border-t border-line" : ""}">
-      <a href="${p.id === S.discovery.id ? "index.html#discovery" : `product.html?id=${p.id}`}" aria-label="${esc(p.name)}" class="w-20 h-24 shrink-0 bg-cream-200 grid place-items-center">${p.id === S.discovery.id ? vials("h-14") : bottle(p, "h-20 w-auto")}</a>
+      <a href="product.html?id=${p.id}" class="w-20 h-20 shrink-0 bg-cream-200 overflow-hidden" tabindex="-1">${photo(p)}</a>
       <div class="flex-1 min-w-0">
-        <div class="flex justify-between gap-3"><p class="font-serif text-xl leading-tight text-ink">${esc(p.name)}</p><p class="text-sm text-ink whitespace-nowrap">RM ${esc(priceOf(it))}</p></div>
-        <p class="mt-1 text-xs text-taupe">${esc(sizeLabel(it))}</p>
+        <div class="flex justify-between gap-3"><p class="font-serif text-xl leading-tight text-ink">${esc(p.name)}</p><p class="text-sm text-ink whitespace-nowrap">${money((priceOf(it) || 0) * it.qty)}</p></div>
+        <p class="mt-1 text-xs text-taupe">${esc(sizeLabel(it))} · ${money(priceOf(it))} each</p>
+        ${it.picks ? `<p class="mt-1 text-xs text-ink-soft">${it.picks.map((x) => esc(product(x)?.name)).join(", ")}</p>` : ""}
         ${editable ? `<div class="mt-3 flex items-center justify-between">
           <div class="flex items-center border border-line"><button data-q="${i}" data-d="-1" aria-label="One less ${esc(p.name)}" class="w-8 h-8 grid place-items-center">${ic("minus", "w-3.5 h-3.5")}</button><span class="w-7 text-center text-sm" aria-label="Quantity ${it.qty}">${it.qty}</span><button data-q="${i}" data-d="1" aria-label="One more ${esc(p.name)}" class="w-8 h-8 grid place-items-center">${ic("plus", "w-3.5 h-3.5")}</button></div>
           <button data-rm="${i}" aria-label="Remove ${esc(p.name)}" class="text-[11px] uppercase tracking-[.15em] text-taupe underline underline-offset-4">Remove</button></div>` : `<p class="mt-2 text-xs text-taupe">Qty ${it.qty}</p>`}
@@ -195,8 +213,8 @@
       <div class="flex-1 overflow-y-auto px-6">${n ? bag.items.map((it, i) => lineHTML(it, i)).join("") : `<div class="h-full grid place-items-center text-center"><div><p class="font-serif text-2xl text-ink">Your bag is empty</p><a href="index.html#shop" class="mt-6 inline-block border border-ink px-8 py-3.5 text-[11px] uppercase tracking-[.22em]">Shop the collection</a></div></div>`}</div>
       ${n ? `<div class="border-t border-line px-6 pt-5 pb-6 bg-cream-100">
         <div class="flex items-center gap-2 text-xs text-taupe">${ic("gift", "w-4 h-4")}Complimentary gift wrapping [confirm with MKE]</div>
-        <div class="mt-4 flex justify-between text-ink"><span class="text-[12px] uppercase tracking-[.2em]">Subtotal</span><span>RM [TOTAL]</span></div>
-        <p class="mt-1 text-xs text-taupe">Shipping ${esc(S.shipping)} is added at checkout. You see the full total before you pay.</p>
+        <div class="mt-4 flex justify-between text-ink"><span class="text-[12px] uppercase tracking-[.2em]">Subtotal</span><span>${money2(subtotal())}</span></div>
+        <p class="mt-1 text-xs text-taupe">Shipping ${esc(shippingText())} is added at checkout. You see the full total before you pay.</p>
         <a href="checkout.html" class="mt-5 block bg-ink text-cream-50 text-center py-4 text-[12px] uppercase tracking-[.24em] hover:bg-ink-soft transition">Checkout</a>
         <button id="dKeep" class="mt-3 w-full text-[11px] uppercase tracking-[.2em] text-taupe">Continue shopping</button></div>` : ""}`;
     $("#dClose").onclick = closeDrawer; $("#dKeep") && ($("#dKeep").onclick = closeDrawer);
@@ -207,17 +225,15 @@
 
   function renderCount() { const c = $("#bagCount"); if (!c) return; const n = count(); c.textContent = n; c.classList.toggle("hidden", !n); $("#bagBtn")?.setAttribute("aria-label", n ? `Bag, ${n} item${n > 1 ? "s" : ""}` : "Bag, empty"); }
 
-  function add(id, size = S.defaultSize, qty = 1, open = true) {
-    const it = bag.items.find((x) => x.id === id && x.size === size);
-    it ? (it.qty = Math.min(9, it.qty + qty)) : bag.items.push({ id, size, qty });
+  function add(id, size, qty = 1, open = true, picks) {
+    const pr = product(id); if (!pr) return;
+    size = size || pr.sizes[0].id;
+    const key = picks ? picks.join("+") : "";
+    const it = bag.items.find((x) => x.id === id && x.size === size && (x.picks || []).join("+") === key);
+    it ? (it.qty = Math.min(9, it.qty + qty)) : bag.items.push(picks ? { id, size, qty, picks } : { id, size, qty });
     save();
     const p = product(id);
     if (open) openDrawer(); else toast(`${p.name} added to your bag`);
-  }
-
-  function vials(cls = "h-24") {
-    const c = ["#e9dcc9", "#f1d9d4", "#eef0ec", "#d8b9a0", "#efe4e0", "#e3e6d6", "#cdb7a5", "#f4efe8"];
-    return `<svg viewBox="0 0 260 150" class="${cls}" role="img" aria-label="Discovery Set: eight small sample vials">${c.map((col, i) => `<g transform="translate(${14 + i * 30} 10)"><rect x="6" y="0" width="12" height="18" rx="1.5" fill="#1c1915"/><rect x="2" y="18" width="20" height="112" rx="10" fill="rgba(255,255,255,.6)" stroke="rgba(120,104,86,.4)"/><rect x="5" y="40" width="14" height="86" rx="7" fill="${col}"/></g>`).join("")}</svg>`;
   }
 
   /* ---------- Fill shop details into static pages (legal pages) ---------- */
@@ -227,6 +243,6 @@
     document.querySelectorAll("[data-wa]").forEach((e) => { e.href = `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(e.dataset.wa)}`; e.target = "_blank"; e.rel = "noopener"; });
   }
 
-  window.MKE = { $, esc, ic, bottle, vials, toast, add, bag, product, priceOf, sizeLabel, lineHTML, openDrawer, closeDrawer, clear: () => { bag.items = []; save(); } };
+  window.MKE = { $, esc, ic, bottle, photo, toast, add, bag, product, priceOf, sizeLabel, money, money2, priceHTML, fromPrice, collection, subtotal, shippingText, totalText, lineHTML, openDrawer, closeDrawer, clear: () => { bag.items = []; save(); } };
   header(); footer(); drawerShell(); renderCount(); fillDetails();
 })();

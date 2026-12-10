@@ -18,40 +18,43 @@
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script>
-/* Product page: product.html?id=santal-blanc */
+/* Product page: product.html?id=myself */
 (function () {
-  const S = SHOP, { $, esc, ic, bottle, add, toast } = MKE;
+  const S = SHOP, { $, esc, ic, photo, add, toast, money, priceHTML, collection } = MKE;
   const id = new URLSearchParams(location.search).get("id");
   const p = S.products.find((x) => x.id === id) || S.products[0];
+  const C = collection(p.collection);
   document.title = `${p.name} · MKE Perfume`;
-  let size = S.defaultSize, qty = 1, view = 0;
+  let size = p.sizes[0].id, qty = 1;
+  const pool = S.products.filter((x) => x.collection === S.bundlePool);
+  const picks = Array(p.picks || 0).fill("");
 
-  const views = [
-    () => `<div class="w-full h-full grid place-items-center p-10 md:p-16">${bottle(p, "h-[86%] w-auto")}</div>`,
-    () => `<img src="${S.images.notes}" alt="Peony flowers, the mood of ${esc(p.name)}" class="w-full h-full object-cover">`,
-    () => `<img src="${S.images.stem}" alt="A single flower stem in soft light" class="w-full h-full object-cover">`,
-  ];
-  const row = (label, arr) => `<div class="grid grid-cols-[90px_1fr] gap-4 py-3 border-b border-line"><span class="text-[11px] uppercase tracking-[.2em] text-taupe pt-0.5">${label}</span><span class="text-ink">${arr.map(esc).join(", ")}</span></div>`;
-  const acc = (t, body, open = false) => `<details class="border-b border-line" ${open ? "open" : ""}><summary class="flex justify-between items-center py-5 cursor-pointer list-none text-[12px] uppercase tracking-[.22em] text-ink">${t}<span class="plus text-xl font-light transition">+</span></summary><div class="pb-6 text-sm leading-relaxed text-taupe">${body}</div></details>`;
+  const acc = (t, body, open = false) => `<details class="border-b border-line" ${open ? "open" : ""}><summary class="flex justify-between items-center py-5 cursor-pointer list-none text-[12px] uppercase tracking-[.22em] text-ink">${t}<span class="plus text-xl font-light transition" aria-hidden="true">+</span></summary><div class="pb-6 text-sm leading-relaxed text-taupe">${body}</div></details>`;
+  const pickers = () => !p.picks ? "" : `
+    <fieldset class="mt-8"><legend class="text-[11px] uppercase tracking-[.22em] text-ink">Choose ${p.picks} scents</legend>
+      <div class="mt-3 grid sm:grid-cols-2 gap-2">${picks.map((v, i) => `<label class="block"><span class="sr-only">Scent ${i + 1}</span>
+        <select data-pick="${i}" class="w-full border ${v ? "border-ink" : "border-line"} bg-white px-3 py-3.5 text-sm text-ink"><option value="">Scent ${i + 1}${p.id === "scent-bundle" && i === 3 ? " (free)" : ""}</option>${pool.map((x) => `<option value="${x.id}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`).join("")}</div>
+      <p class="mt-2 text-xs text-taupe">You can choose the same scent more than once.</p></fieldset>`;
 
   function render() {
+    const sz = p.sizes.find((x) => x.id === size);
+    const more = S.products.filter((x) => x.id !== p.id && x.collection === p.collection).slice(0, 4);
     $("#page").innerHTML = `
-    <div class="max-w-7xl mx-auto px-5 md:px-8 pt-6 text-[11px] uppercase tracking-[.18em] text-taupe"><a href="index.html">Home</a> / <a href="index.html#shop">Shop</a> / <span class="text-ink">${esc(p.name)}</span></div>
+    <nav aria-label="Breadcrumb" class="max-w-7xl mx-auto px-5 md:px-8 pt-6 text-[11px] uppercase tracking-[.18em] text-taupe"><a href="index.html">Home</a> / <a href="index.html#shop">${esc(C.name)}</a> / <span class="text-ink">${esc(p.name)}</span></nav>
     <section class="max-w-7xl mx-auto md:px-8 pt-6 pb-20 grid md:grid-cols-12 gap-8 md:gap-14">
-      <div class="md:col-span-7">
-        <div class="relative aspect-[4/5] bg-cream-200 overflow-hidden">${views[view]()}
-          <span class="absolute right-4 top-4 text-[10px] tracking-[.15em] text-taupe" aria-hidden="true">[PHOTO]</span></div>
-        <div class="mt-3 px-5 md:px-0 grid grid-cols-3 gap-3">${views.map((v, i) => `<button data-v="${i}" aria-label="Show image ${i + 1} of ${views.length}" aria-pressed="${i === view}" class="aspect-square bg-cream-200 overflow-hidden border ${i === view ? "border-ink" : "border-transparent"}">${i ? v() : `<div class="w-full h-full grid place-items-center p-3">${bottle(p, "h-full w-auto")}</div>`}</button>`).join("")}</div>
-      </div>
+      <div class="md:col-span-7"><div class="relative aspect-square bg-cream-200 overflow-hidden">${photo(p, "w-full h-full object-cover", true)}</div>
+        <p class="mt-3 px-5 md:px-0 text-[11px] text-taupe">Photo from MKE's shop. [Full-size photo from MKE]</p></div>
 
       <div class="md:col-span-5 px-5 md:px-0 md:sticky md:top-28 self-start">
-        <p class="eyebrow">${esc(p.family)} · ${esc(p.type)}</p>
+        <p class="eyebrow">${esc(C.name)}${p.type ? " · " + esc(p.type) : ""}</p>
         <h1 class="mt-3 font-serif text-5xl md:text-6xl leading-none text-ink">${esc(p.name)}</h1>
-        <p class="mt-5 text-[15px] leading-relaxed text-taupe">${esc(p.desc)}</p>
-        <p class="mt-6 font-serif text-3xl text-ink">RM ${esc(S.sizes.find((s) => s.id === size).price)}</p>
+        <p class="mt-5 text-[15px] leading-relaxed text-taupe">${esc(p.desc || C.line)}</p>
+        <p class="mt-6 font-serif text-3xl">${priceHTML(sz)}</p>
+        ${sz.was ? `<p class="mt-1 text-xs text-taupe">You save ${money(sz.was - sz.price)}</p>` : ""}
 
-        <p class="mt-8 text-[11px] uppercase tracking-[.22em] text-ink">Size</p>
-        <div class="mt-3 grid grid-cols-3 gap-2">${S.sizes.map((s) => `<button data-s="${s.id}" aria-pressed="${s.id === size}" class="py-3.5 border text-sm transition ${s.id === size ? "border-ink bg-ink text-cream-50" : "border-line hover:border-ink text-ink"}">${esc(s.label)}</button>`).join("")}</div>
+        ${p.sizes.length > 1 || !p.picks ? `<p class="mt-8 text-[11px] uppercase tracking-[.22em] text-ink">Size</p>
+        <div class="mt-3 grid grid-cols-3 gap-2">${p.sizes.map((x) => `<button data-s="${x.id}" aria-pressed="${x.id === size}" class="py-3.5 border text-sm transition ${x.id === size ? "border-ink bg-ink text-cream-50" : "border-line hover:border-ink text-ink"}">${esc(x.label)}</button>`).join("")}</div>` : ""}
+        ${pickers()}
 
         <div class="mt-6 flex gap-3">
           <div class="flex items-center border border-line"><button data-q="-1" aria-label="One less" class="w-11 h-14 grid place-items-center">${ic("minus", "w-4 h-4")}</button><span class="w-8 text-center text-ink" aria-live="polite" aria-label="Quantity ${qty}">${qty}</span><button data-q="1" aria-label="One more" class="w-11 h-14 grid place-items-center">${ic("plus", "w-4 h-4")}</button></div>
@@ -65,30 +68,31 @@
         </div>
 
         <div class="mt-8 border-t border-line">
-          ${acc("Notes", row("Top", p.notes.top) + row("Heart", p.notes.heart) + row("Base", p.notes.base).replace("border-b", ""), true)}
+          ${acc("Notes", "[Top, heart and base notes from MKE.]", true)}
           ${acc("How to wear", "Spray 2 to 3 times on pulse points: wrists, neck, behind the ears. Do not rub. Keep away from sun and heat.")}
-          ${acc("Shipping & returns", `Delivery in ${esc(S.deliveryDays)} across Malaysia. Shipping ${esc(S.shipping)}. Unopened bottles can be returned within ${esc(S.returnDays)} days. <a class="underline underline-offset-4 text-ink" href="shipping.html">Shipping</a> · <a class="underline underline-offset-4 text-ink" href="refund.html">Refunds & returns</a>`)}
+          ${acc("Shipping & returns", `Delivery in ${esc(S.deliveryDays)} across Malaysia. Shipping ${esc(S.shipping)}. Unopened bottles can be returned within ${esc(S.returnDays)} days. <a class="underline underline-offset-4 text-ink" href="shipping.html">Shipping</a> · <a class="underline underline-offset-4 text-ink" href="refund.html">Refunds &amp; returns</a>`)}
         </div>
         <a target="_blank" rel="noopener" href="https://wa.me/${S.whatsapp}?text=${encodeURIComponent(`Hi MKE, I have a question about ${p.name}.`)}" class="mt-6 inline-flex items-center gap-2 text-sm text-ink underline underline-offset-4">${ic("chat", "w-4 h-4")}Questions? Chat with us</a>
       </div>
     </section>
 
-    <section class="bg-cream-100 border-t border-line">
+    ${more.length ? `<section class="bg-cream-100 border-t border-line">
       <div class="max-w-7xl mx-auto px-5 md:px-8 py-20">
-        <h2 class="font-serif text-4xl text-ink">You may also like</h2>
-        <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10">${S.products.filter((x) => x.id !== p.id).slice(0, 4).map((x) => `
-          <article class="group"><a href="product.html?id=${x.id}" aria-label="${esc(x.name)}" class="block aspect-[4/5] bg-cream-200 grid place-items-center p-8 overflow-hidden">${bottle(x, "h-[88%] w-auto transition duration-700 group-hover:scale-[1.04]")}</a>
-          <div class="mt-4 flex justify-between gap-3"><div><p class="font-serif text-xl text-ink">${esc(x.name)}</p><p class="text-sm text-ink">From RM [PRICE]</p></div>
-          <button data-quick="${x.id}" class="self-start w-9 h-9 shrink-0 border border-line hover:bg-ink hover:text-cream-50 grid place-items-center transition" aria-label="Add ${esc(x.name)}">${ic("plus", "w-4 h-4")}</button></div></article>`).join("")}</div>
+        <h2 class="font-serif text-4xl text-ink">More from ${esc(C.name)}</h2>
+        <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10">${more.map((x) => `
+          <article class="group"><a href="product.html?id=${x.id}" class="block aspect-square bg-cream-200 overflow-hidden" tabindex="-1">${photo(x, "w-full h-full object-cover transition duration-700 group-hover:scale-[1.04]")}</a>
+          <div class="mt-4 flex justify-between gap-3"><div class="min-w-0"><a href="product.html?id=${x.id}" class="block font-serif text-xl text-ink">${esc(x.name)}</a><p class="text-sm">${priceHTML(x.sizes[0])}</p></div>
+          ${x.picks ? "" : `<button data-quick="${x.id}" class="self-start w-9 h-9 shrink-0 border border-line hover:bg-ink hover:text-cream-50 grid place-items-center transition" aria-label="Add ${esc(x.name)} to bag">${ic("plus", "w-4 h-4")}</button>`}</div></article>`).join("")}</div>
       </div>
-    </section>`;
+    </section>` : ""}`;
 
-    $("#page").querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { view = +b.dataset.v; render(); $(`[data-v="${view}"]`).focus(); }));
     $("#page").querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { size = b.dataset.s; render(); $(`[data-s="${size}"]`).focus(); }));
     $("#page").querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { const d = b.dataset.q; qty = Math.max(1, Math.min(9, qty + +d)); render(); $(`[data-q="${d}"]`).focus(); }));
+    $("#page").querySelectorAll("[data-pick]").forEach((sel) => (sel.onchange = () => { picks[+sel.dataset.pick] = sel.value; sel.classList.toggle("border-ink", !!sel.value); sel.classList.toggle("border-line", !sel.value); }));
     $("#page").querySelectorAll("[data-quick]").forEach((b) => (b.onclick = () => add(b.dataset.quick)));
-    $("#addBtn").onclick = () => add(p.id, size, qty);
-    $("#buyBtn").onclick = () => { add(p.id, size, qty, false); location.href = "checkout.html"; };
+    const ready = () => { if (!p.picks || picks.every(Boolean)) return true; toast(`Please choose all ${p.picks} scents`); $(`[data-pick="${picks.findIndex((v) => !v)}"]`).focus(); return false; };
+    $("#addBtn").onclick = () => ready() && add(p.id, size, qty, true, p.picks ? [...picks] : undefined);
+    $("#buyBtn").onclick = () => { if (!ready()) return; add(p.id, size, qty, false, p.picks ? [...picks] : undefined); location.href = "checkout.html"; };
   }
   render();
 })();

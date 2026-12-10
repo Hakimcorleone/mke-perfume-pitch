@@ -1,17 +1,20 @@
 /* =========================================================
    data.js — edit the store here.
-   [PRICE] and [PHOTO] are placeholders. Product names and notes
-   are SAMPLES for the pitch. Replace with MKE's real catalogue.
-   photo: "" shows the drawn bottle. Put "images/xxx.jpg" for a real photo.
+   Products, photos and prices come from MKE's TikTok Shop (Dec 2026).
+   Prices are the shop's own prices (the RM45 / RM55 on the photos),
+   not TikTok campaign prices such as RM44.99.
+   Photos are cropped from TikTok screenshots: swap for MKE's
+   full-size photos in img/products/ before launch.
+   price: number in RM. was: the normal price, shown crossed out.
    ========================================================= */
 const IMG = (id, w = 1400) => `https://images.unsplash.com/${id}?w=${w}&q=80&auto=format&fit=crop`;
-
 window.SHOP = {
   brand: "MKE",
   brandFull: "MKE Perfume",
   whatsapp: "60123456789",                 // mock number
   freeShipping: "Free delivery above RM [XX] in West Malaysia",
   shipping: "RM [SHIPPING]",
+  shippingFee: null,                       // set a number (e.g. 8) to show real totals
   deliveryDays: "[X] working days",
   returnDays: "[7]",                       // return window in days, owner to confirm
 
@@ -25,51 +28,21 @@ window.SHOP = {
     email: "[hello@site]",
   },
 
-  sizes: [
-    { id: "30", label: "30 ml", price: "[PRICE]" },
-    { id: "50", label: "50 ml", price: "[PRICE]" },
-    { id: "100", label: "100 ml", price: "[PRICE]" },
-  ],
-  defaultSize: "50",
-
   images: {
     hero: IMG("photo-1563241527-3004b7be0ffd", 1600),   // soft bouquet
     story: IMG("photo-1518895949257-7621c3c786d7", 1400), // rose in glass
     notes: IMG("photo-1527061011665-3652c757a4d4", 1200), // peony
-    stem: IMG("photo-1525310072745-f49212b5ac6d", 1200),  // single stem
   },
 
-  families: ["All", "Woody", "Fresh", "Floral", "Musky", "Amber"],
-
-  products: [
-    { id: "santal-blanc", name: "Santal Blanc", family: "Woody", type: "Eau de Parfum", tag: "Signature",
-      notes: { top: ["Cardamom", "Bergamot"], heart: ["Sandalwood", "Iris"], base: ["Cedar", "White musk"] },
-      desc: "Creamy sandalwood softened with iris. Calm, warm and close to the skin.", liquid: "#e9dcc9", cap: "#1c1915" },
-    { id: "rose-de-mai", name: "Rose de Mai", family: "Floral", type: "Eau de Parfum", tag: "New",
-      notes: { top: ["Pink pepper", "Lychee"], heart: ["May rose", "Peony"], base: ["Musk", "Cashmere wood"] },
-      desc: "A fresh-cut rose with a soft, powdery trail. Elegant from day to night.", liquid: "#f1d9d4", cap: "#c9b8a6" },
-    { id: "eau-de-lin", name: "Eau de Lin", family: "Fresh", type: "Eau de Toilette", tag: "",
-      notes: { top: ["Neroli", "Lemon"], heart: ["Linen accord", "Lily"], base: ["Clean musk", "Vetiver"] },
-      desc: "Sun-dried linen and orange blossom. Clean, light and easy to wear every day.", liquid: "#eef0ec", cap: "#e8e2d8" },
-    { id: "oud-ivoire", name: "Oud Ivoire", family: "Amber", type: "Extrait de Parfum", tag: "",
-      notes: { top: ["Saffron", "Rose"], heart: ["Oud", "Amber"], base: ["Vanilla", "Benzoin"] },
-      desc: "Rich oud wrapped in soft amber and vanilla. For evenings and special days.", liquid: "#d8b9a0", cap: "#1c1915" },
-    { id: "musc-poudre", name: "Musc Poudré", family: "Musky", type: "Eau de Parfum", tag: "",
-      notes: { top: ["Aldehydes", "Pear"], heart: ["Orris", "Heliotrope"], base: ["White musk", "Tonka"] },
-      desc: "Powdery musk like fresh skin after a bath. Soft, comforting, quietly lasting.", liquid: "#efe4e0", cap: "#c9b8a6" },
-    { id: "figue-verte", name: "Figue Verte", family: "Fresh", type: "Eau de Parfum", tag: "",
-      notes: { top: ["Fig leaf", "Grapefruit"], heart: ["Green fig", "Coconut milk"], base: ["Cedar", "Moss"] },
-      desc: "Green fig leaves and creamy fruit. Bright, natural and a little unexpected.", liquid: "#e3e6d6", cap: "#e8e2d8" },
-    { id: "cuir-nuit", name: "Cuir de Nuit", family: "Woody", type: "Extrait de Parfum", tag: "",
-      notes: { top: ["Black pepper", "Plum"], heart: ["Leather", "Tobacco leaf"], base: ["Vetiver", "Patchouli"] },
-      desc: "Smooth leather and dark plum. Bold, confident and made to be noticed.", liquid: "#cdb7a5", cap: "#1c1915" },
-    { id: "fleur-coton", name: "Fleur de Coton", family: "Musky", type: "Eau de Toilette", tag: "",
-      notes: { top: ["Mandarin", "Aldehydes"], heart: ["Cotton flower", "Jasmine"], base: ["Musk", "Ambrette"] },
-      desc: "Soft cotton and white flowers. A clean, gentle scent for every day.", liquid: "#f4efe8", cap: "#e8e2d8" },
+  collections: [
+    { id: "signature", name: "MKE Signature", short: "Signature", line: "Extrait de Parfum in 30 ml bottles, each with its own stamp-style label." },
+    { id: "cafe", name: "Café Collection", short: "Café", line: "By MKE Artistry. Scents named after the coffee house: mocha, caramel, chocolat." },
+    { id: "sets", name: "Bundles & sets", short: "Sets", line: "Mix your own set, or try the Café Collection first." },
+    { id: "more", name: "More from MKE", short: "More", line: "Noir Privé, Raudhah Al Madinah and last-stock bottles." },
   ],
 
-  discovery: { id: "discovery-set", name: "Discovery Set", desc: "Eight 2 ml vials of the full collection. Find your scent at home, then choose the full size.", price: "[PRICE]" },
-
+  products: [],   // filled below
+  bundlePool: "signature",   // bundles are built from these scents
   payments: [
     { id: "fpx", name: "FPX Online Banking", sub: "Maybank2u, CIMB Clicks, Bank Islam and more" },
     { id: "duitnow", name: "DuitNow QR", sub: "Scan with any banking or e-wallet app" },
@@ -79,3 +52,39 @@ window.SHOP = {
   ],
   banks: ["Maybank2u", "CIMB Clicks", "Public Bank", "RHB Now", "Bank Islam", "Hong Leong Connect", "AmOnline", "BSN", "Bank Rakyat", "Affin"],
 };
+
+/* ---------- Catalogue ---------- */
+(function () {
+  const P = window.SHOP.products;
+  const img = (id) => `img/products/${id}.jpg`;
+  const sig = ["Myself", "Talisman Extrait", "Smoking Hot", "Tiléa", "Noir Xtreme", "Valaya", "Bianca Latte", "Ganemade",
+    "Bougie Marshmallow", "Hibiscus Mahadjad", "DHI", "Wild Vetiver", "Man Ultra", "Spice Xtreme", "Grand Eve", "De Beau Le Parfum",
+    "Man Essence", "Most Wanted", "Man Le Parfum", "Aqua Profumo", "Hacivad", "Absolutely You", "Man Elixir", "Symphonie",
+    "Savage Elixir", "Absolu Aventure"];
+  const slug = (n) => n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+  sig.forEach((name) => P.push({ id: slug(name), name, collection: "signature", type: "Extrait de Parfum",
+    sizes: [{ id: "30", label: "30 ml", price: 45, was: 55 }], img: img(slug(name)) }));
+
+  ["Morning Brew", "Café Chocolat", "Dark Mocha", "Roasted Caramel", "Café Mousse", "Velour Mocha"].forEach((name) =>
+    P.push({ id: slug(name), name, collection: "cafe", type: "MKE Artistry",
+      sizes: [{ id: "s", label: "[Size] ml", price: 7, was: 9 }], img: img(slug(name)) }));
+
+  P.push(
+    { id: "tester-set", name: "Café Tester Set", collection: "sets", type: "6 × 3 ml", tag: "Try first",
+      desc: "All six Café Collection scents in 3 ml testers. Try them at home, then choose your full size.",
+      sizes: [{ id: "set", label: "6 × 3 ml", price: 39, was: 54 }], img: img("tester-set") },
+    { id: "mix-match", name: "Mix & Match Set", collection: "sets", type: "Any 2 × 30 ml Signature", tag: "Set", picks: 2,
+      desc: "Choose any two MKE Signature scents, 30 ml each.",
+      sizes: [{ id: "set", label: "2 × 30 ml", price: 85, was: 110 }], img: img("mix-match-bundle") },
+    { id: "scent-bundle", name: "3 + 1 Scent Bundle", collection: "sets", type: "Pick 3, get 1 free", tag: "Set", picks: 4,
+      desc: "Pick four MKE Signature scents and pay for three.",
+      sizes: [{ id: "set", label: "4 × 30 ml", price: 109, was: 156 }], img: img("scent-bundle-3-1") },
+    { id: "noir-prive", name: "Noir Privé", collection: "more", type: "Eau de Parfum",
+      sizes: [{ id: "15", label: "15 ml", price: 25 }], img: img("noir-prive") },
+    { id: "raudhah-al-madinah", name: "Raudhah Al Madinah", collection: "more", type: "Parfum",
+      sizes: [{ id: "s", label: "[Size] ml", price: 19, was: 29 }], img: img("raudhah-al-madinah") },
+    { id: "black-bottle", name: "Signature Black Bottle", collection: "more", type: "Last stock", tag: "Last stock",
+      desc: "The original formula in the black bottle version. Limited units.",
+      sizes: [{ id: "30", label: "30 ml", price: 29, was: 55 }], img: img("clearance-black-bottle") },
+  );
+})();

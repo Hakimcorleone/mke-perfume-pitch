@@ -28,3 +28,8 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .legal li::marker { color: #6f6354; }
 .legal a { color: #1c1915; text-decoration: underline; text-underline-offset: 4px; }
 .legal .ph { background: #f1e9de; padding: 0 4px; }
+
+/* Quick add on product cards: always on phones, on hover or keyboard focus on desktop */
+.qa { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 0; background: rgba(253,251,247,.95); color: #1c1915; font-size: 11px; text-transform: uppercase; letter-spacing: .2em; transition: all .3s; }
+.qa:hover { background: #1c1915; color: #fdfbf7; }
+@media (min-width: 768px) { .qa { opacity: 0; transform: translateY(12px); } .group:hover .qa, .group:focus-within .qa { opacity: 1; transform: none; } }

@@ -129,7 +129,7 @@ for img, cap in [("1_home.png", "Home"), ("2_shop.png", "One-tap add"), ("4_prod
     t = T(s, x, 6.5, w, 0.3, cap.upper(), size=9.5, color=TAUPE, align=PP_ALIGN.CENTER)
     t.text_frame.paragraphs[0].runs[0].font._element.set("spc", "200")
     x += w + 0.52
-T(s, 0.75, 7.0, 11.9, 0.25, "hakimcorleone.github.io/mke-perfume-pitch/mockup  ·  photos and prices are placeholders", size=9, color=TAUPE)
+T(s, 0.75, 7.0, 11.9, 0.25, "hakimcorleone.github.io/mke-perfume-pitch/mockup  ·  MKE's real products and shop prices", size=9, color=TAUPE)
 
 # 04 Packages overview -------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, PAPER)
