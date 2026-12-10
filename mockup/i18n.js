@@ -25,7 +25,7 @@ window.I18N = {
     shipping: "Shipping", refunds: "Refunds &amp; returns", whatsapp_us: "WhatsApp us",
     terms: "Terms of sale", privacy: "Privacy policy", delete_data: "Delete my data", delete_anchor: "#delete",
     sold_by: "Sold by", phone: "Phone", we_accept: "We accept", pay_methods_aria: "Payment methods",
-    rights: (y, b) => `© ${y} ${b}. All prices in RM.`, mockup_by: "Mockup by Wartel Trading", pitch_pack: "Pitch pack",
+    rights: (y, b) => `© ${y} ${b}. All prices in RM.`, mockup_by: "Mockup by Wartel Trading", show_all: "Show all products", sticky_add: (n) => `Add ${n} to bag`,
 
     /* bag drawer */
     your_bag: "Your bag", close_bag: "Close bag", bag_is_empty: "Your bag is empty", shop_collection: "Shop the collection",
@@ -124,7 +124,7 @@ window.I18N = {
     shipping: "Penghantaran", refunds: "Pemulangan &amp; refund", whatsapp_us: "WhatsApp kami",
     terms: "Terma jualan", privacy: "Polisi privasi", delete_data: "Padam data saya", delete_anchor: "#padam",
     sold_by: "Dijual oleh", phone: "Tel", we_accept: "Cara bayar", pay_methods_aria: "Cara bayar",
-    rights: (y, b) => `© ${y} ${b}. Semua harga dalam RM.`, mockup_by: "Mockup oleh Wartel Trading", pitch_pack: "Pitch pack",
+    rights: (y, b) => `© ${y} ${b}. Semua harga dalam RM.`, mockup_by: "Mockup oleh Wartel Trading", show_all: "Tengok semua produk", sticky_add: (n) => `Masukkan ${n} ke troli`,
 
     your_bag: "Troli awak", close_bag: "Tutup troli", bag_is_empty: "Troli awak masih kosong", shop_collection: "Tengok koleksi",
     gift_wrap: "Balut hadiah percuma [sahkan dengan MKE]", subtotal: "Subjumlah",

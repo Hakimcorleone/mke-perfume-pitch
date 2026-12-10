@@ -169,7 +169,7 @@
         <div class="md:col-span-5"><p class="text-[11px] uppercase tracking-[.22em] text-ink">${t("we_accept")}</p>
           <ul class="mt-4 flex flex-wrap gap-2 text-[10px] tracking-wider text-ink-soft" aria-label="${t("pay_methods_aria")}">${["FPX", "DuitNow QR", "TNG eWallet", "GrabPay", "Visa", "Mastercard"].map((m) => `<li class="border border-line bg-cream-50 px-2.5 py-1.5">${m}</li>`).join("")}</ul></div>
       </div></div>
-      <div class="border-t border-line"><div class="max-w-7xl mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row justify-between gap-2 text-[11px] tracking-wider text-taupe"><span>${t("rights", new Date().getFullYear(), esc(S.brandFull))}</span><span>${t("mockup_by")} · <a class="underline" href="${u("../")}">${t("pitch_pack")}</a></span></div></div>
+      <div class="border-t border-line"><div class="max-w-7xl mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row justify-between gap-2 text-[11px] tracking-wider text-taupe"><span>${t("rights", new Date().getFullYear(), esc(S.brandFull))}</span><span>${t("mockup_by")}</span></div></div>
     </footer>`;
     $("#news").onsubmit = (e) => { e.preventDefault(); e.target.reset(); toast(t("news_thanks")); };
   }
@@ -279,8 +279,8 @@
   function card(p, h = "h3") {
     const sz = fromPrice(p), c = collection(p.collection), href = purl(p);
     const cta = p.picks
-      ? `<a href="${href}" class="qa">${ic("plus", "w-3.5 h-3.5")}${t("choose_scents")}</a>`
-      : `<button data-quick="${p.id}" aria-label="${esc(t("add_aria", p.name, sz.label))}" class="qa">${ic("plus", "w-3.5 h-3.5")}<span class="hidden sm:inline">${t("add_to_bag")}</span><span class="sm:hidden">${t("add_short")}</span></button>`;
+      ? `<a href="${href}" class="qa" aria-label="${esc(t("choose_scents") + ": " + p.name)}">${ic("plus", "w-3.5 h-3.5")}<span class="qa-t">${t("choose_scents")}</span></a>`
+      : `<button data-quick="${p.id}" aria-label="${esc(t("add_aria", p.name, sz.label))}" class="qa">${ic("plus", "w-3.5 h-3.5")}<span class="qa-t">${t("add_to_bag")}</span></button>`;
     return `<article class="group">
       <div class="relative aspect-square bg-cream-200 overflow-hidden">
         <a href="${href}" tabindex="-1" aria-hidden="true" class="absolute inset-0">${photo(p, "w-full h-full object-cover transition duration-700 group-hover:scale-[1.04]")}</a>
@@ -295,7 +295,7 @@
       </a>
     </article>`;
   }
-  const acc = (t, body, open = false) => `<details class="border-b border-line" ${open ? "open" : ""}><summary class="flex justify-between items-center py-5 cursor-pointer list-none text-[12px] uppercase tracking-[.22em] text-ink">${t}<span class="plus text-xl font-light transition" aria-hidden="true">+</span></summary><div class="pb-6 text-sm leading-relaxed text-taupe">${body}</div></details>`;
+  const acc = (t, body, open = false, q = false) => `<details class="border-b border-line" ${open ? "open" : ""}><summary class="flex justify-between items-center gap-6 py-5 cursor-pointer list-none text-ink ${q ? "font-serif text-[20px] md:text-[22px] leading-snug" : "text-[12px] uppercase tracking-[.22em]"}">${t}<span class="plus shrink-0 text-xl font-light transition" aria-hidden="true">+</span></summary><div class="pb-6 ${q ? "text-[15px]" : "text-sm"} leading-relaxed text-taupe">${body}</div></details>`;
   /* Halaman produk. st = { size, qty, picks } */
   function productView(p, st = {}) {
     const C = collection(p.collection), size = st.size || p.sizes[0].id, qty = st.qty || 1, picks = st.picks || Array(p.picks || 0).fill("");
@@ -303,8 +303,9 @@
     const more = S.products.filter((x) => x.id !== p.id && x.collection === p.collection).slice(0, 4);
     const pickers = !p.picks ? "" : `
       <fieldset class="mt-8"><legend class="text-[11px] uppercase tracking-[.22em] text-ink">${t("choose_n", p.picks)}</legend>
-        <div class="mt-3 grid sm:grid-cols-2 gap-2">${picks.map((v, i) => `<label class="block"><span class="sr-only">${t("scent_n", i + 1)}</span>
-          <select data-pick="${i}" class="w-full border ${v ? "border-ink" : "border-line"} bg-white px-3 py-3.5 text-sm text-ink"><option value="">${t("scent_n", i + 1)}${p.id === "scent-bundle" && i === 3 ? " " + t("free") : ""}</option>${pool.map((x) => `<option value="${x.id}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`).join("")}</div>
+        <div class="mt-3 grid sm:grid-cols-2 gap-2">${picks.map((v, i) => `<label class="flex items-center gap-2"><span class="sr-only">${t("scent_n", i + 1)}</span>
+          <span data-thumb="${i}" aria-hidden="true" class="w-[50px] h-[50px] shrink-0 grid place-items-center bg-cream-200 overflow-hidden font-serif text-lg text-taupe">${v ? photo(pool.find((x) => x.id === v), "w-full h-full object-cover", true) : i + 1}</span>
+          <select data-pick="${i}" class="min-w-0 flex-1 border ${v ? "border-ink" : "border-line"} bg-white px-3 py-3.5 text-sm text-ink"><option value="">${t("scent_n", i + 1)}${p.id === "scent-bundle" && i === 3 ? " " + t("free") : ""}</option>${pool.map((x) => `<option value="${x.id}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`).join("")}</div>
         <p class="mt-2 text-xs text-taupe">${t("same_scent")}</p></fieldset>`;
     return `
     <nav aria-label="Breadcrumb" class="max-w-7xl mx-auto px-5 md:px-8 pt-6 text-[11px] uppercase tracking-[.18em] text-taupe"><a href="${HOME}">${t("home")}</a> / <a href="${curl(C)}">${esc(C.name)}</a> / <span class="text-ink">${esc(p.name)}</span></nav>
@@ -352,7 +353,7 @@
   }
   /* FAQ: answers use data.js, so [brackets] stay until MKE fills them */
   const faq = () => t("faq", S);
-  const faqHTML = () => faq().map(([q, a]) => acc(esc(q), a)).join("");
+  const faqHTML = () => faq().map(([q, a]) => acc(esc(q), a, false, true)).join("");
 
   /* ---------- Quick add di mana-mana halaman ---------- */
   if (DOM) document.addEventListener("click", (e) => { const b = e.target.closest("[data-quick]"); if (b) { e.preventDefault(); add(b.dataset.quick); } });

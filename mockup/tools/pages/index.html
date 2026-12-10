@@ -22,7 +22,7 @@
       <p class="eyebrow">{{hero_eyebrow}}</p>
       <h1 class="mt-5 font-serif font-normal text-[52px] sm:text-[64px] lg:text-[84px] leading-[.95] text-ink">{{hero_h1}}</h1>
       <p class="mt-6 max-w-md text-[15px] leading-relaxed text-taupe" id="heroLine"></p>
-      <div class="mt-10 flex flex-wrap gap-3">
+      <div class="mt-10 grid sm:flex sm:flex-wrap gap-3">
         <a href="#shop" class="btn-dark">{{shop_collection}}</a>
         <a href="#sets" class="btn-line">{{nav_sets}}</a>
       </div>
@@ -50,7 +50,8 @@
     <div id="filters" role="group" aria-label="{{filter_aria}}" class="no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 flex gap-2 overflow-x-auto"></div>
   </div>
   <p id="colLine" class="mt-6 max-w-xl text-[15px] leading-relaxed text-taupe" aria-live="polite"></p>
-  <div id="grid" class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-12 md:gap-x-6"><!--pre:grid--><!--/pre:grid--></div>
+  <div id="grid" class="collapsed mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-12 md:gap-x-6"><!--pre:grid--><!--/pre:grid--></div>
+  <div id="showAllWrap" class="mt-14 text-center"><button id="showAll" class="btn-line w-full sm:w-auto">{{show_all}}</button></div>
 </section>
 
 <!-- Bundles & sets -->
@@ -129,13 +130,21 @@
     <div class="mt-2 flex items-center justify-between gap-2"><span class="text-sm">${priceHTML(hp.sizes[0])}</span><button data-quick="${hp.id}" aria-label="${esc(t("hero_add", hp.name))}" class="text-[11px] uppercase tracking-[.2em] underline underline-offset-4 text-ink">${t("add_short")}</button></div></div>`;
 
   /* Product grid (first HTML is prerendered by tools/build.js) */
-  let col = "all";
+  let col = "all", all = false;
   const tabs = [["all", t("all")], ...S.collections.map((c) => [c.id, c.short])];
   function render() {
     $("#filters").innerHTML = tabs.map(([id, l]) => `<button data-f="${id}" aria-pressed="${id === col}" class="shrink-0 px-4 py-2 text-[11px] uppercase tracking-[.18em] border ${id === col ? "bg-ink text-cream-50 border-ink" : "border-line text-ink-soft hover:border-ink"}">${esc(l)}</button>`).join("");
     $("#colLine").innerHTML = col === "all" ? t("count_line", S.products.length, S.collections.length) : `${esc(collection(col).line)} <a class="underline underline-offset-4 text-ink whitespace-nowrap" href="${curl(col)}">${esc(t("col_page", collection(col).name))}</a>`;
     $("#grid").innerHTML = S.products.filter((p) => col === "all" || p.collection === col).map((p) => views.card(p)).join("");
+    const short = col === "all" && !all;
+    $("#grid").classList.toggle("collapsed", short);
+    $("#showAllWrap").hidden = !short;
   }
+  $("#showAll").onclick = () => {
+    all = true; render();
+    const first = matchMedia("(min-width: 1024px)").matches ? 13 : 9;
+    $(`#grid > :nth-child(${first}) a:not([tabindex])`)?.focus();
+  };
   $("#filters").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { col = b.dataset.f; render(); $(`[data-f="${col}"]`).focus(); } };
   render();
 
