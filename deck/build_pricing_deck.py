@@ -67,11 +67,11 @@ def heading(s, eb, title, dark=False, y=0.6, w=11.8, size=34):
     T(s, 0.75, y + 0.38, w, 1.0, title, size=size, color=PAPER if dark else INK, font=SERIF)
 
 
-def footer(s, n, dark=False):
+def footer(s, n, dark=False, nx=11.85):
     c = MUTE if dark else TAUPE
     t = T(s, 0.75, 7.0, 6, 0.25, "MKE PERFUME  ·  WARTEL TRADING", size=8.5, color=c)
     t.text_frame.paragraphs[0].runs[0].font._element.set("spc", "200")
-    T(s, 11.85, 7.0, 0.75, 0.25, f"{n:02d}", size=9, color=c, align=PP_ALIGN.RIGHT)
+    T(s, nx, 7.0, 0.75, 0.25, f"{n:02d}", size=9, color=c, align=PP_ALIGN.RIGHT)
 
 
 def picture_cover(s, path, x, y, w, h):
@@ -192,7 +192,7 @@ for i, (c, h, d) in enumerate(sessions):
     T(s, x + 0.3, y + 0.22, 3.4, 0.3, c.upper(), size=9.5, color=MUTE)
     T(s, x + 0.3, y + 0.5, 3.4, 0.4, h, size=17, color=PAPER, font=SERIF)
     T(s, x + 0.3, y + 0.95, 3.45, 0.7, d, size=11, color=SAND)
-footer(s, 6, dark=True)
+footer(s, 6, dark=True, nx=8.35)
 
 # 07 A–Z ------------------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, PAPER)
@@ -230,7 +230,8 @@ x = 8.65
 T(s, x, 1.95, 4.0, 0.35, "WHAT THIS MEANS", size=10, color=TAUPE)
 T(s, x, 2.35, 3.95, 2.2, "Training on Hermes alone costs about RM5,800 on the market, with no website. Our RM3,500 package gives MKE the store and 4 classes.", size=17, color=INK, font=SERIF, ls=1.2)
 ticks(s, x, 4.65, 3.9, ["Courses above are per person and teach general tools, not MKE's own shop.", "Setup-only offers do not include a website or training."], size=11.5, color=SOFT, gap=6)
-T(s, 0.75, 6.75, 11.9, 0.25, "Public prices checked 9 Dec 2026: hermesagent.my/training · aitraining2u.com/aiautomation.html (+8% SST) · academy.thulija.com · leadautomate.my/pricing. Excludes server and AI usage.", size=8.5, color=TAUPE)
+T(s, 0.75, 6.68, 11.9, 0.25, "Public prices checked 9 Dec 2026: hermesagent.my/training · aitraining2u.com/aiautomation.html (+8% SST) · academy.thulija.com · leadautomate.my/pricing. Excludes server and AI usage.", size=8.5, color=TAUPE)
+footer(s, 8)
 
 # 09 Monthly costs ---------------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, CREAM)
@@ -247,10 +248,29 @@ T(s, 0.75, 5.4, 11.9, 0.9, "With Billplz: RM1.25 per FPX payment, 1.5% for DuitN
 T(s, 0.75, 6.2, 11.9, 0.4, "Start on normal hosting. Move to VPS + CDN only when traffic grows.", size=12.5, color=TAUPE)
 footer(s, 9)
 
-# 10 Which one fits ------------------------------------------------------------
+# 10 Built to Malaysian rules ----------------------------------------------------
+s = prs.slides.add_slide(BLANK); bg(s, PAPER)
+heading(s, "Compliance", "Built to Malaysian rules")
+rules = [("PDPA privacy notice", "In Bahasa Malaysia and English. Says what data we keep, why, and how to ask us to delete it."),
+         ("Business details + full price", "Name, SSM no., address and contact on every page. Full price with shipping shown before payment."),
+         ("Consent checkboxes", "Never ticked for the customer. Terms are required. News and offers are a separate, optional box."),
+         ("Refund policy", "Clear return window and rules, linked right before the Pay button."),
+         ("No fake reviews", "No made-up ratings, sold counts, stock numbers or countdown timers."),
+         ("Accessible", "Works on any phone and by keyboard. Readable contrast and labelled images.")]
+for i, (h, d) in enumerate(rules):
+    x = 0.75 + (i % 3) * 4.05; y = 2.05 + (i // 3) * 2.05
+    hline(s, x, y, 3.7)
+    T(s, x, y + 0.2, 0.6, 0.4, f"0{i + 1}", size=16, color=MUTE, font=SERIF)
+    T(s, x, y + 0.6, 3.7, 0.45, h, size=17, color=INK, font=SERIF)
+    T(s, x, y + 1.05, 3.6, 0.85, d, size=12, color=TAUPE, ls=1.15)
+rect(s, 0.75, 6.25, 11.85, 0.5, CREAM)
+T(s, 0.95, 6.25, 11.5, 0.5, "Based on PDPA 2010 (amended 2024) and the Consumer Protection (Electronic Trade Transactions) Regulations 2012. Legal pages are templates, checked before launch.", size=10.5, color=SOFT, anchor=MSO_ANCHOR.MIDDLE)
+footer(s, 10)
+
+# 11 Which one fits ------------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, PAPER)
 heading(s, "Choosing", "Which package fits MKE?")
-fit = [("Just want to look professional and take orders on WhatsApp", "01  Basic", "RM600", "1 – 2 weeks"),
+fit = [("Want to look professional and take orders on WhatsApp", "01  Basic", "RM600", "1 – 2 weeks"),
        ("Ready to sell online and get paid automatically", "02  Store", "RM1,200–2,500", "2 – 3 weeks"),
        ("Want the store and to learn AI to grow the business", "03  Store + AI training", "RM3,500", "3 – 4 weeks"),
        ("Want everything working without doing it yourself", "04  A–Z", "RM5,000", "about 4 weeks")]
@@ -265,9 +285,9 @@ for i, (q, pk, pr, tm) in enumerate(fit):
     T(s, 11.3, y + 0.33, 1.35, 0.5, tm, size=12, color=TAUPE)
 hline(s, 0.75, 6.35, 11.85)
 T(s, 0.75, 6.5, 11.9, 0.35, "Time starts when we receive photos, prices and logo. Payment gateway approval needs MKE's SSM.", size=11, color=TAUPE)
-footer(s, 10)
+footer(s, 11)
 
-# 11 Next step -----------------------------------------------------------------
+# 12 Next step -----------------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, INK)
 picture_cover(s, os.path.join(IMG, "hero.jpg"), 8.2, 0, 5.133, 7.5)
 eyebrow(s, 0.85, 1.6, "Next step", MUTE)
