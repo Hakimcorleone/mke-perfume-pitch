@@ -1,18 +1,28 @@
 /* =========================================================
-   app.js: header, footer, troli (bag drawer), views.
-   Teks kedai dalam BM santai. Troli disimpan dalam localStorage.
-   Views (card, product, faq) ialah string HTML biasa supaya
-   tools/build.js boleh guna yang sama untuk prerender halaman SEO.
+   app.js: header with language switch, footer, bag drawer, views.
+   English is the main language; Malay pages live under ms/.
+   Text comes from i18n.js, shop data from data.js.
+   The bag is kept in localStorage, shared by both languages.
+   Views (card, product, faq) return plain HTML strings, so
+   tools/build.js uses the same code to prerender pages for SEO.
    ========================================================= */
 (function () {
   const W = typeof window !== "undefined" ? window : globalThis;
   const DOM = typeof document !== "undefined";
-  const S = W.SHOP;
-  const R = W.ROOT || "";                       // "../../" untuk halaman dalam produk/ dan koleksi/
-  const HOME = R || "./";
-  const u = (path) => R + path;
-  const purl = (p) => `${R}produk/${p.id}/`;
-  const curl = (c) => `${R}koleksi/${(typeof c === "string" ? S.collections.find((x) => x.id === c) : c).slug}/`;
+  const LANG = W.LANG === "ms" ? "ms" : "en";
+  const TX = W.I18N[LANG];
+  const t = (k, ...a) => { const v = TX[k]; if (v === undefined) throw new Error("i18n missing: " + k); return typeof v === "function" ? v(...a) : v; };
+  /* Pick this language from every { en, ms } value in data.js */
+  const pick = (v) => Array.isArray(v) ? v.map(pick) : v && typeof v === "object" ? ("en" in v && "ms" in v && Object.keys(v).length === 2 ? pick(v[LANG]) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, pick(x)]))) : v;
+  const S = (W.SHOP = W.SHOP.__lang === LANG ? W.SHOP : Object.assign(pick(W.SHOP), { __lang: LANG }));
+  const R = W.ROOT || "";                       // path back to the mockup folder, e.g. "../../"
+  const L = LANG === "ms" ? "ms/" : "";          // language folder
+  const HOME = R + L || "./";
+  const u = (path) => R + path;                  // shared files: images, scripts
+  const lu = (path) => R + L + path;             // pages in this language
+  const PATHS = { en: { product: "products/", collection: "collections/", guide: "guide/" }, ms: { product: "produk/", collection: "koleksi/", guide: "panduan/" } }[LANG];
+  const purl = (p) => lu(`${PATHS.product}${p.id}/`);
+  const curl = (c) => lu(`${PATHS.collection}${(typeof c === "string" ? S.collections.find((x) => x.id === c) : c).slug}/`);
   const store = (() => { try { return W.localStorage || null; } catch (e) { return null; } })();
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -30,9 +40,9 @@
   bag.items = bag.items.filter((it) => product(it.id));
   const subtotal = () => bag.items.reduce((a, it) => a + (priceOf(it) || 0) * it.qty, 0);
   const shippingText = () => (typeof S.shippingFee === "number" ? money2(S.shippingFee) : S.shipping);
-  const totalText = () => (typeof S.shippingFee === "number" ? money2(subtotal() + S.shippingFee) : `${money2(subtotal())} + pos`);
+  const totalText = () => (typeof S.shippingFee === "number" ? money2(subtotal() + S.shippingFee) : `${money2(subtotal())} ${t("plus_shipping")}`);
   /* price with the normal price crossed out */
-  const priceHTML = (sz, big = "") => `<span class="${big}text-ink">${money(sz.price)}</span>${sz.was ? ` <s class="ml-1.5 text-taupe text-[0.85em]" aria-label="Harga biasa ${money(sz.was)}">${money(sz.was)}</s>` : ""}`;
+  const priceHTML = (sz, big = "") => `<span class="${big}text-ink">${money(sz.price)}</span>${sz.was ? ` <s class="ml-1.5 text-taupe text-[0.85em]" aria-label="${t("normal_price", money(sz.was))}">${money(sz.was)}</s>` : ""}`;
   const fromPrice = (p) => p.sizes.reduce((a, b) => (b.price < a.price ? b : a), p.sizes[0]);
 
   /* ---------- Icons ---------- */
@@ -67,7 +77,7 @@
     const g = "b" + uid++;
     const cap = p.cap || "#1c1915", liq = p.liquid || "#efe6da";
     const capHi = cap === "#1c1915" ? "#4a443c" : "#ffffff";
-    return `<svg viewBox="0 0 220 340" class="${cls}" role="img" aria-label="Botol ${esc(p.name)}">
+    return `<svg viewBox="0 0 220 340" class="${cls}" role="img" aria-label="${esc(t("bottle", p.name))}">
       <defs>
         <linearGradient id="${g}l" x1="0" x2="1"><stop offset="0" stop-color="${liq}" stop-opacity=".55"/><stop offset=".45" stop-color="${liq}" stop-opacity=".95"/><stop offset="1" stop-color="${liq}" stop-opacity=".6"/></linearGradient>
         <linearGradient id="${g}c" x1="0" x2="1"><stop offset="0" stop-color="${cap}"/><stop offset=".35" stop-color="${capHi}" stop-opacity=".55"/><stop offset=".6" stop-color="${cap}"/><stop offset="1" stop-color="${cap}"/></linearGradient>
@@ -96,7 +106,9 @@
   }
 
   /* ---------- Header ---------- */
-  const NAV = () => [["Signature", curl("signature")], ["Café", curl("cafe")], ["Set & combo", curl("sets")], ["Semua perfume", HOME + "#shop"], ["Panduan perfume", u("panduan/")], ["Kisah kami", HOME + "#story"]];
+  const NAV = () => [["Signature", curl("signature")], ["Café", curl("cafe")], [esc(t("nav_sets")), curl("sets")], [esc(t("nav_all")), HOME + "#shop"], [esc(t("nav_guide")), lu(PATHS.guide)], [esc(t("nav_story")), HOME + "#story"]];
+  /* Language switch: W.ALT is the same page in the other language (set by tools/build.js) */
+  const langSwitch = () => `<div class="flex items-center gap-1.5 text-[11px] tracking-[.18em]"><span class="text-ink" aria-current="true">${t("lang_code")}</span><span class="text-line" aria-hidden="true">/</span><a href="${esc(W.ALT || (LANG === "ms" ? R + "./" : R + "ms/"))}" hreflang="${LANG === "ms" ? "en" : "ms"}" lang="${LANG === "ms" ? "en" : "ms"}" aria-label="${esc(t("switch_label"))}" class="text-taupe hover:text-ink underline-offset-4 hover:underline" id="langSwitch">${t("other_code")}</a></div>`;
   function header() {
     const el = $("#header"); if (!el) return;
     el.innerHTML = `
@@ -104,23 +116,24 @@
     <header class="sticky top-0 z-40 bg-cream-50/95 backdrop-blur border-b border-line">
       <div class="max-w-7xl mx-auto h-16 md:h-20 px-5 md:px-8 grid grid-cols-[1fr_auto_1fr] items-center">
         <div class="flex items-center gap-7">
-          <button id="menuBtn" class="lg:hidden -ml-1 p-1" aria-label="Menu" aria-expanded="false" aria-controls="mnav">${ic("menu", "w-6 h-6")}</button>
-          <nav aria-label="Utama" class="hidden lg:flex gap-7 text-[12px] uppercase tracking-[.18em] text-ink-soft">${NAV().slice(0, 3).map(([l, h]) => `<a class="hover:text-ink transition" href="${h}">${l}</a>`).join("")}</nav>
+          <button id="menuBtn" class="lg:hidden -ml-1 p-1" aria-label="${t("menu")}" aria-expanded="false" aria-controls="mnav">${ic("menu", "w-6 h-6")}</button>
+          <nav aria-label="${t("nav_main")}" class="hidden lg:flex gap-7 text-[12px] uppercase tracking-[.18em] text-ink-soft">${NAV().slice(0, 3).map(([l, h]) => `<a class="hover:text-ink transition" href="${h}">${l}</a>`).join("")}</nav>
         </div>
-        <a href="${HOME}" aria-label="MKE Perfume, halaman utama" class="font-serif text-[30px] md:text-[34px] leading-none tracking-[.32em] pl-[.32em] text-ink">MKE</a>
+        <a href="${HOME}" aria-label="${esc(t("home_aria"))}" class="font-serif text-[30px] md:text-[34px] leading-none tracking-[.32em] pl-[.32em] text-ink">MKE</a>
         <div class="flex items-center justify-end gap-4 md:gap-5 text-ink">
-          <button class="hidden sm:block" aria-label="Cari" data-mock="Cari">${ic("search")}</button>
-          <button class="hidden sm:block" aria-label="Akaun" data-mock="Akaun">${ic("user")}</button>
-          <button id="bagBtn" class="relative" aria-label="Troli" aria-haspopup="dialog">${ic("bag", "w-[22px] h-[22px]")}<span id="bagCount" aria-hidden="true" class="absolute -right-2 -top-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ink text-cream-50 text-[10px] grid place-items-center hidden">0</span></button>
+          ${langSwitch()}
+          <button class="hidden sm:block" aria-label="${t("search")}" data-mock="${t("search")}">${ic("search")}</button>
+          <button class="hidden sm:block" aria-label="${t("account")}" data-mock="${t("account")}">${ic("user")}</button>
+          <button id="bagBtn" class="relative" aria-label="${t("bag")}" aria-haspopup="dialog">${ic("bag", "w-[22px] h-[22px]")}<span id="bagCount" aria-hidden="true" class="absolute -right-2 -top-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ink text-cream-50 text-[10px] grid place-items-center hidden">0</span></button>
         </div>
       </div>
-      <nav id="mnav" aria-label="Menu" class="hidden lg:hidden border-t border-line bg-cream-50 px-5 pb-5">${NAV().map(([l, h]) => `<a href="${h}" class="block py-4 border-b border-line font-serif text-2xl text-ink">${l}</a>`).join("")}</nav>
+      <nav id="mnav" aria-label="${t("menu")}" class="hidden lg:hidden border-t border-line bg-cream-50 px-5 pb-5">${NAV().map(([l, h]) => `<a href="${h}" class="block py-4 border-b border-line font-serif text-2xl text-ink">${l}</a>`).join("")}</nav>
     </header>`;
     const mb = $("#menuBtn");
     mb.onclick = () => { const open = $("#mnav").classList.toggle("hidden") === false; mb.setAttribute("aria-expanded", open); };
     el.querySelectorAll("#mnav a").forEach((a) => (a.onclick = () => { $("#mnav").classList.add("hidden"); mb.setAttribute("aria-expanded", "false"); }));
     $("#bagBtn").onclick = openDrawer;
-    el.querySelectorAll("[data-mock]").forEach((b) => (b.onclick = () => toast(`${b.dataset.mock}: ada dalam kedai sebenar`)));
+    el.querySelectorAll("[data-mock]").forEach((b) => (b.onclick = () => toast(t("mock", b.dataset.mock))));
   }
 
   /* ---------- Footer ----------
@@ -134,31 +147,31 @@
       <div class="max-w-7xl mx-auto px-5 md:px-8 py-16 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12">
         <div class="col-span-2 md:col-span-5">
           <p class="font-serif text-4xl tracking-[.3em] text-ink">MKE</p>
-          <p class="mt-4 max-w-sm text-sm leading-relaxed text-taupe">Minyak wangi yang sedap dipakai hari-hari. [Ayat ringkas brand dari MKE.]</p>
+          <p class="mt-4 max-w-sm text-sm leading-relaxed text-taupe">${esc(t("brand_line"))}</p>
           <form id="news" class="mt-8 max-w-sm">
-            <label for="newsEmail" class="text-[11px] uppercase tracking-[.22em] text-ink">Produk baru &amp; promo</label>
-            <div class="mt-2 flex border-b border-ink"><input id="newsEmail" required type="email" autocomplete="email" placeholder="Email awak" aria-describedby="newsNote" class="flex-1 min-w-0 bg-transparent py-3 text-sm placeholder:text-taupe"><button class="text-[11px] uppercase tracking-[.2em] text-ink px-1">Langgan</button></div>
-            <p id="newsNote" class="mt-3 text-xs leading-relaxed text-taupe">Bila langgan, awak setuju terima email dari ${esc(S.brandFull)} pasal produk baru dan promo. Setiap email ada link untuk berhenti langgan. Baca <a class="underline underline-offset-2 text-ink" href="${u("privacy.html")}">Polisi privasi</a> kami.</p>
+            <label for="newsEmail" class="text-[11px] uppercase tracking-[.22em] text-ink">${t("news_label")}</label>
+            <div class="mt-2 flex border-b border-ink"><input id="newsEmail" required type="email" autocomplete="email" placeholder="${t("news_ph")}" aria-describedby="newsNote" class="flex-1 min-w-0 bg-transparent py-3 text-sm placeholder:text-taupe"><button class="text-[11px] uppercase tracking-[.2em] text-ink px-1">${t("news_btn")}</button></div>
+            <p id="newsNote" class="mt-3 text-xs leading-relaxed text-taupe">${t("news_note", esc(S.brandFull), lu("privacy.html"))}</p>
           </form>
         </div>
-        ${col("Kedai", [["Semua perfume", HOME + "#shop"], ...S.collections.map((c) => [c.name, curl(c)]), ["Café Tester Set", `${R}produk/tester-set/`], ["Panduan perfume", u("panduan/")]])}
-        ${col("Bantuan", [["Penghantaran", u("shipping.html")], ["Pemulangan &amp; refund", u("refund.html")], ["WhatsApp kami", `https://wa.me/${S.whatsapp}`, 1]])}
-        <div class="md:col-span-3"><p class="text-[11px] uppercase tracking-[.22em] text-ink">Polisi</p><ul class="mt-4 space-y-2.5 text-sm text-taupe"><li><a class="hover:text-ink transition" href="${u("terms.html")}">Terma jualan</a></li><li><a class="hover:text-ink transition" href="${u("privacy.html")}">Polisi privasi</a></li><li><a class="hover:text-ink transition" href="${u("privacy.html#padam")}">Padam data saya</a></li></ul></div>
+        ${col(t("col_shop"), [[esc(t("nav_all")), HOME + "#shop"], ...S.collections.map((c) => [esc(c.name), curl(c)]), ["Café Tester Set", purl(product("tester-set"))], [esc(t("nav_guide")), lu(PATHS.guide)]])}
+        ${col(t("col_help"), [[t("shipping"), lu("shipping.html")], [t("refunds"), lu("refund.html")], [t("whatsapp_us"), `https://wa.me/${S.whatsapp}`, 1]])}
+        <div class="md:col-span-3"><p class="text-[11px] uppercase tracking-[.22em] text-ink">${t("col_legal")}</p><ul class="mt-4 space-y-2.5 text-sm text-taupe"><li><a class="hover:text-ink transition" href="${lu("terms.html")}">${t("terms")}</a></li><li><a class="hover:text-ink transition" href="${lu("privacy.html")}">${t("privacy")}</a></li><li><a class="hover:text-ink transition" href="${lu("privacy.html" + t("delete_anchor"))}">${t("delete_data")}</a></li></ul></div>
       </div>
       <div class="border-t border-line"><div class="max-w-7xl mx-auto px-5 md:px-8 py-10 grid gap-10 md:grid-cols-12">
-        <div class="md:col-span-7"><p class="text-[11px] uppercase tracking-[.22em] text-ink">Dijual oleh</p>
+        <div class="md:col-span-7"><p class="text-[11px] uppercase tracking-[.22em] text-ink">${t("sold_by")}</p>
           <address class="mt-4 not-italic text-sm leading-relaxed text-taupe">
             <span class="block text-ink">${esc(S.brandFull)} · ${esc(B.name)}</span>
             <span class="block">SSM ${esc(B.ssm)}</span>
             <span class="block">${esc(B.address)}</span>
-            <span class="block">Tel ${esc(B.phone)} · Email ${esc(B.email)}</span>
+            <span class="block">${t("phone")} ${esc(B.phone)} · Email ${esc(B.email)}</span>
           </address></div>
-        <div class="md:col-span-5"><p class="text-[11px] uppercase tracking-[.22em] text-ink">Cara bayar</p>
-          <ul class="mt-4 flex flex-wrap gap-2 text-[10px] tracking-wider text-ink-soft" aria-label="Cara bayar">${["FPX", "DuitNow QR", "TNG eWallet", "GrabPay", "Visa", "Mastercard"].map((m) => `<li class="border border-line bg-cream-50 px-2.5 py-1.5">${m}</li>`).join("")}</ul></div>
+        <div class="md:col-span-5"><p class="text-[11px] uppercase tracking-[.22em] text-ink">${t("we_accept")}</p>
+          <ul class="mt-4 flex flex-wrap gap-2 text-[10px] tracking-wider text-ink-soft" aria-label="${t("pay_methods_aria")}">${["FPX", "DuitNow QR", "TNG eWallet", "GrabPay", "Visa", "Mastercard"].map((m) => `<li class="border border-line bg-cream-50 px-2.5 py-1.5">${m}</li>`).join("")}</ul></div>
       </div></div>
-      <div class="border-t border-line"><div class="max-w-7xl mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row justify-between gap-2 text-[11px] tracking-wider text-taupe"><span>© ${new Date().getFullYear()} ${esc(S.brandFull)}. Semua harga dalam RM.</span><span>Mockup oleh Wartel Trading · <a class="underline" href="${u("../")}">Pitch pack</a></span></div></div>
+      <div class="border-t border-line"><div class="max-w-7xl mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row justify-between gap-2 text-[11px] tracking-wider text-taupe"><span>${t("rights", new Date().getFullYear(), esc(S.brandFull))}</span><span>${t("mockup_by")} · <a class="underline" href="${u("../")}">${t("pitch_pack")}</a></span></div></div>
     </footer>`;
-    $("#news").onsubmit = (e) => { e.preventDefault(); e.target.reset(); toast("Terima kasih! Email awak dah masuk senarai."); };
+    $("#news").onsubmit = (e) => { e.preventDefault(); e.target.reset(); toast(t("news_thanks")); };
   }
 
   /* ---------- Bag drawer (keyboard: focus moves in, Tab stays inside, Esc closes) ---------- */
@@ -206,11 +219,11 @@
       <a href="${purl(p)}" class="w-20 h-20 shrink-0 bg-cream-200 overflow-hidden" tabindex="-1">${photo(p)}</a>
       <div class="flex-1 min-w-0">
         <div class="flex justify-between gap-3"><p class="font-serif text-xl leading-tight text-ink">${esc(p.name)}</p><p class="text-sm text-ink whitespace-nowrap">${money((priceOf(it) || 0) * it.qty)}</p></div>
-        <p class="mt-1 text-xs text-taupe">${esc(sizeLabel(it))} · ${money(priceOf(it))} seunit</p>
+        <p class="mt-1 text-xs text-taupe">${esc(sizeLabel(it))} · ${money(priceOf(it))} ${t("each")}</p>
         ${it.picks ? `<p class="mt-1 text-xs text-ink-soft">${it.picks.map((x) => esc(product(x)?.name)).join(", ")}</p>` : ""}
         ${editable ? `<div class="mt-3 flex items-center justify-between">
-          <div class="flex items-center border border-line"><button data-q="${i}" data-d="-1" aria-label="Kurang satu ${esc(p.name)}" class="w-8 h-8 grid place-items-center">${ic("minus", "w-3.5 h-3.5")}</button><span class="w-7 text-center text-sm" aria-label="Kuantiti ${it.qty}">${it.qty}</span><button data-q="${i}" data-d="1" aria-label="Tambah satu ${esc(p.name)}" class="w-8 h-8 grid place-items-center">${ic("plus", "w-3.5 h-3.5")}</button></div>
-          <button data-rm="${i}" aria-label="Buang ${esc(p.name)}" class="text-[11px] uppercase tracking-[.15em] text-taupe underline underline-offset-4">Buang</button></div>` : `<p class="mt-2 text-xs text-taupe">Kuantiti ${it.qty}</p>`}
+          <div class="flex items-center border border-line"><button data-q="${i}" data-d="-1" aria-label="${esc(t("less", p.name))}" class="w-8 h-8 grid place-items-center">${ic("minus", "w-3.5 h-3.5")}</button><span class="w-7 text-center text-sm" aria-label="${t("qty", it.qty)}">${it.qty}</span><button data-q="${i}" data-d="1" aria-label="${esc(t("more", p.name))}" class="w-8 h-8 grid place-items-center">${ic("plus", "w-3.5 h-3.5")}</button></div>
+          <button data-rm="${i}" aria-label="${esc(t("remove_aria", p.name))}" class="text-[11px] uppercase tracking-[.15em] text-taupe underline underline-offset-4">${t("remove")}</button></div>` : `<p class="mt-2 text-xs text-taupe">${t("qty_short", it.qty)}</p>`}
       </div></div>`;
   }
 
@@ -220,21 +233,21 @@
     const n = count();
     const a = document.activeElement, keep = d.contains(a) ? [...a.attributes].filter((x) => x.name.startsWith("data-")).map((x) => `[${x.name}="${x.value}"]`).join("") : "";
     d.innerHTML = `
-      <div class="flex items-center justify-between px-6 h-20 border-b border-line"><h2 id="dTitle" class="font-serif text-2xl text-ink">Troli awak <span class="text-taupe text-lg">(${n})</span></h2><button id="dClose" aria-label="Tutup troli">${ic("x", "w-6 h-6")}</button></div>
-      <div class="flex-1 overflow-y-auto px-6">${n ? bag.items.map((it, i) => lineHTML(it, i)).join("") : `<div class="h-full grid place-items-center text-center"><div><p class="font-serif text-2xl text-ink">Troli awak masih kosong</p><a href="${HOME}#shop" class="mt-6 inline-block border border-ink px-8 py-3.5 text-[11px] uppercase tracking-[.22em]">Tengok koleksi</a></div></div>`}</div>
+      <div class="flex items-center justify-between px-6 h-20 border-b border-line"><h2 id="dTitle" class="font-serif text-2xl text-ink">${t("your_bag")} <span class="text-taupe text-lg">(${n})</span></h2><button id="dClose" aria-label="${t("close_bag")}">${ic("x", "w-6 h-6")}</button></div>
+      <div class="flex-1 overflow-y-auto px-6">${n ? bag.items.map((it, i) => lineHTML(it, i)).join("") : `<div class="h-full grid place-items-center text-center"><div><p class="font-serif text-2xl text-ink">${t("bag_is_empty")}</p><a href="${HOME}#shop" class="mt-6 inline-block border border-ink px-8 py-3.5 text-[11px] uppercase tracking-[.22em]">${t("shop_collection")}</a></div></div>`}</div>
       ${n ? `<div class="border-t border-line px-6 pt-5 pb-6 bg-cream-100">
-        <div class="flex items-center gap-2 text-xs text-taupe">${ic("gift", "w-4 h-4")}Balut hadiah percuma [sahkan dengan MKE]</div>
-        <div class="mt-4 flex justify-between text-ink"><span class="text-[12px] uppercase tracking-[.2em]">Subjumlah</span><span>${money2(subtotal())}</span></div>
-        <p class="mt-1 text-xs text-taupe">Kos pos ${esc(shippingText())} dicampur masa checkout. Awak nampak jumlah penuh sebelum bayar.</p>
-        <a href="${u("checkout.html")}" class="mt-5 block bg-ink text-cream-50 text-center py-4 text-[12px] uppercase tracking-[.24em] hover:bg-ink-soft transition">Checkout</a>
-        <button id="dKeep" class="mt-3 w-full text-[11px] uppercase tracking-[.2em] text-taupe">Sambung pilih</button></div>` : ""}`;
+        <div class="flex items-center gap-2 text-xs text-taupe">${ic("gift", "w-4 h-4")}${esc(t("gift_wrap"))}</div>
+        <div class="mt-4 flex justify-between text-ink"><span class="text-[12px] uppercase tracking-[.2em]">${t("subtotal")}</span><span>${money2(subtotal())}</span></div>
+        <p class="mt-1 text-xs text-taupe">${t("ship_note", esc(shippingText()))}</p>
+        <a href="${lu("checkout.html")}" class="mt-5 block bg-ink text-cream-50 text-center py-4 text-[12px] uppercase tracking-[.24em] hover:bg-ink-soft transition">${t("checkout")}</a>
+        <button id="dKeep" class="mt-3 w-full text-[11px] uppercase tracking-[.2em] text-taupe">${t("keep_shopping")}</button></div>` : ""}`;
     $("#dClose").onclick = closeDrawer; $("#dKeep") && ($("#dKeep").onclick = closeDrawer);
     d.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { const it = bag.items[b.dataset.q]; it.qty = Math.max(1, Math.min(9, it.qty + +b.dataset.d)); save(); }));
     d.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { bag.items.splice(+b.dataset.rm, 1); save(); }));
     if (keep || d.contains(a) || (a && !document.contains(a) && isOpen())) (keep && d.querySelector(keep) || $("#dClose")).focus({ preventScroll: true });
   }
 
-  function renderCount() { if (!DOM) return; const c = $("#bagCount"); if (!c) return; const n = count(); c.textContent = n; c.classList.toggle("hidden", !n); $("#bagBtn")?.setAttribute("aria-label", n ? `Troli, ${n} barang` : "Troli, kosong"); }
+  function renderCount() { if (!DOM) return; const c = $("#bagCount"); if (!c) return; const n = count(); c.textContent = n; c.classList.toggle("hidden", !n); $("#bagBtn")?.setAttribute("aria-label", n ? t("bag_count", n) : t("bag_empty_aria")); }
 
   function add(id, size, qty = 1, open = true, picks) {
     const pr = product(id); if (!pr) return;
@@ -244,7 +257,7 @@
     it ? (it.qty = Math.min(9, it.qty + qty)) : bag.items.push(picks ? { id, size, qty, picks } : { id, size, qty });
     save();
     const p = product(id);
-    if (open) openDrawer(); else toast(`${p.name} dah masuk troli`);
+    if (open) openDrawer(); else toast(t("added", p.name));
   }
 
   /* ---------- Fill shop details into static pages (legal pages) ---------- */
@@ -259,15 +272,15 @@
   /* Ayat pendek untuk setiap produk. Tak tulis nota bau: itu MKE yang isi. */
   function about(p) {
     if (p.desc) return p.desc;
-    if (p.collection === "signature") return `${p.name} ialah salah satu daripada ${sig().length} bau MKE Signature${p.gender === "lelaki" ? " untuk lelaki" : ""}. Extrait de Parfum 30 ml, jenis perfume paling pekat, jadi 2 hingga 3 semburan dah cukup. Label gaya setem, sesuai pakai sendiri atau buat hadiah.`;
-    if (p.collection === "cafe") return `${p.name} dari Café Collection by MKE Artistry, bau yang diinspirasi kedai kopi. Untuk yang suka perfume manis dan hangat. Nak cuba dulu? Ambil Café Tester Set, 6 × 3 ml, RM39.`;
+    if (p.collection === "signature") return t("about_sig", p.name, sig().length, p.gender === "men");
+    if (p.collection === "cafe") return t("about_cafe", p.name);
     return collection(p.collection).line;
   }
   function card(p, h = "h3") {
     const sz = fromPrice(p), c = collection(p.collection), href = purl(p);
     const cta = p.picks
-      ? `<a href="${href}" class="qa">${ic("plus", "w-3.5 h-3.5")}Pilih bau</a>`
-      : `<button data-quick="${p.id}" aria-label="Masukkan ${esc(p.name)}, ${esc(sz.label)}, ke troli" class="qa">${ic("plus", "w-3.5 h-3.5")}<span class="hidden sm:inline">Masuk troli</span><span class="sm:hidden">Tambah</span></button>`;
+      ? `<a href="${href}" class="qa">${ic("plus", "w-3.5 h-3.5")}${t("choose_scents")}</a>`
+      : `<button data-quick="${p.id}" aria-label="${esc(t("add_aria", p.name, sz.label))}" class="qa">${ic("plus", "w-3.5 h-3.5")}<span class="hidden sm:inline">${t("add_to_bag")}</span><span class="sm:hidden">${t("add_short")}</span></button>`;
     return `<article class="group">
       <div class="relative aspect-square bg-cream-200 overflow-hidden">
         <a href="${href}" tabindex="-1" aria-hidden="true" class="absolute inset-0">${photo(p, "w-full h-full object-cover transition duration-700 group-hover:scale-[1.04]")}</a>
@@ -278,7 +291,7 @@
         <p class="text-[10px] uppercase tracking-[.22em] text-taupe">${esc(c.name)}</p>
         <${h} class="mt-1.5 font-serif text-[22px] md:text-2xl leading-tight text-ink">${esc(p.name)}</${h}>
         <p class="mt-1 text-xs text-taupe truncate">${esc(p.sizes.length > 1 ? "" : sz.label)}${p.type ? " · " + esc(p.type) : ""}</p>
-        <p class="mt-2 text-sm">${p.sizes.length > 1 ? "Dari " : ""}${priceHTML(sz)}</p>
+        <p class="mt-2 text-sm">${p.sizes.length > 1 ? t("from") : ""}${priceHTML(sz)}</p>
       </a>
     </article>`;
   }
@@ -289,71 +302,62 @@
     const sz = p.sizes.find((x) => x.id === size), pool = S.products.filter((x) => x.collection === S.bundlePool);
     const more = S.products.filter((x) => x.id !== p.id && x.collection === p.collection).slice(0, 4);
     const pickers = !p.picks ? "" : `
-      <fieldset class="mt-8"><legend class="text-[11px] uppercase tracking-[.22em] text-ink">Pilih ${p.picks} bau</legend>
-        <div class="mt-3 grid sm:grid-cols-2 gap-2">${picks.map((v, i) => `<label class="block"><span class="sr-only">Bau ${i + 1}</span>
-          <select data-pick="${i}" class="w-full border ${v ? "border-ink" : "border-line"} bg-white px-3 py-3.5 text-sm text-ink"><option value="">Bau ${i + 1}${p.id === "scent-bundle" && i === 3 ? " (percuma)" : ""}</option>${pool.map((x) => `<option value="${x.id}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`).join("")}</div>
-        <p class="mt-2 text-xs text-taupe">Boleh pilih bau yang sama lebih dari sekali.</p></fieldset>`;
+      <fieldset class="mt-8"><legend class="text-[11px] uppercase tracking-[.22em] text-ink">${t("choose_n", p.picks)}</legend>
+        <div class="mt-3 grid sm:grid-cols-2 gap-2">${picks.map((v, i) => `<label class="block"><span class="sr-only">${t("scent_n", i + 1)}</span>
+          <select data-pick="${i}" class="w-full border ${v ? "border-ink" : "border-line"} bg-white px-3 py-3.5 text-sm text-ink"><option value="">${t("scent_n", i + 1)}${p.id === "scent-bundle" && i === 3 ? " " + t("free") : ""}</option>${pool.map((x) => `<option value="${x.id}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`).join("")}</div>
+        <p class="mt-2 text-xs text-taupe">${t("same_scent")}</p></fieldset>`;
     return `
-    <nav aria-label="Breadcrumb" class="max-w-7xl mx-auto px-5 md:px-8 pt-6 text-[11px] uppercase tracking-[.18em] text-taupe"><a href="${HOME}">Utama</a> / <a href="${curl(C)}">${esc(C.name)}</a> / <span class="text-ink">${esc(p.name)}</span></nav>
+    <nav aria-label="Breadcrumb" class="max-w-7xl mx-auto px-5 md:px-8 pt-6 text-[11px] uppercase tracking-[.18em] text-taupe"><a href="${HOME}">${t("home")}</a> / <a href="${curl(C)}">${esc(C.name)}</a> / <span class="text-ink">${esc(p.name)}</span></nav>
     <section class="max-w-7xl mx-auto md:px-8 pt-6 pb-20 grid md:grid-cols-12 gap-8 md:gap-14">
       <div class="md:col-span-7"><div class="relative aspect-square bg-cream-200 overflow-hidden">${photo(p, "w-full h-full object-cover", true)}</div>
-        <p class="mt-3 px-5 md:px-0 text-[11px] text-taupe">Gambar dari kedai MKE. [Gambar saiz penuh dari MKE]</p></div>
+        <p class="mt-3 px-5 md:px-0 text-[11px] text-taupe">${esc(t("photo_note"))}</p></div>
 
       <div class="md:col-span-5 px-5 md:px-0 md:sticky md:top-28 self-start">
         <p class="eyebrow">${esc(C.name)}${p.type ? " · " + esc(p.type) : ""}</p>
         <h1 class="mt-3 font-serif text-5xl md:text-6xl leading-none text-ink">${esc(p.name)}</h1>
         <p class="mt-5 text-[15px] leading-relaxed text-taupe">${esc(about(p))}</p>
         <p class="mt-6 font-serif text-3xl">${priceHTML(sz)}</p>
-        ${sz.was ? `<p class="mt-1 text-xs text-taupe">Jimat ${money(sz.was - sz.price)}</p>` : ""}
+        ${sz.was ? `<p class="mt-1 text-xs text-taupe">${t("you_save", money(sz.was - sz.price))}</p>` : ""}
 
-        ${p.sizes.length > 1 || !p.picks ? `<p class="mt-8 text-[11px] uppercase tracking-[.22em] text-ink">Saiz</p>
+        ${p.sizes.length > 1 || !p.picks ? `<p class="mt-8 text-[11px] uppercase tracking-[.22em] text-ink">${t("size")}</p>
         <div class="mt-3 grid grid-cols-3 gap-2">${p.sizes.map((x) => `<button data-s="${x.id}" aria-pressed="${x.id === size}" class="py-3.5 border text-sm transition ${x.id === size ? "border-ink bg-ink text-cream-50" : "border-line hover:border-ink text-ink"}">${esc(x.label)}</button>`).join("")}</div>` : ""}
         ${pickers}
 
         <div class="mt-6 flex gap-3">
-          <div class="flex items-center border border-line"><button data-q="-1" aria-label="Kurang satu" class="w-11 h-14 grid place-items-center">${ic("minus", "w-4 h-4")}</button><span class="w-8 text-center text-ink" aria-live="polite" aria-label="Kuantiti ${qty}">${qty}</span><button data-q="1" aria-label="Tambah satu" class="w-11 h-14 grid place-items-center">${ic("plus", "w-4 h-4")}</button></div>
-          <button id="addBtn" class="btn-dark flex-1 h-14 !py-0">Masuk troli</button>
+          <div class="flex items-center border border-line"><button data-q="-1" aria-label="${t("one_less")}" class="w-11 h-14 grid place-items-center">${ic("minus", "w-4 h-4")}</button><span class="w-8 text-center text-ink" aria-live="polite" aria-label="${t("qty", qty)}">${qty}</span><button data-q="1" aria-label="${t("one_more")}" class="w-11 h-14 grid place-items-center">${ic("plus", "w-4 h-4")}</button></div>
+          <button id="addBtn" class="btn-dark flex-1 h-14 !py-0">${t("add_to_bag")}</button>
         </div>
-        <button id="buyBtn" class="btn-line w-full mt-3 h-14 !py-0">Beli sekarang</button>
+        <button id="buyBtn" class="btn-line w-full mt-3 h-14 !py-0">${t("buy_now")}</button>
 
         <div class="mt-6 grid grid-cols-2 gap-3 text-xs text-taupe">
-          <p class="flex gap-2 items-center">${ic("truck", "w-4 h-4")}Pos dalam ${esc(S.deliveryDays)}</p>
-          <p class="flex gap-2 items-center">${ic("lock", "w-4 h-4")}FPX, DuitNow, e-wallet</p>
+          <p class="flex gap-2 items-center">${ic("truck", "w-4 h-4")}${esc(t("ships_in", S.deliveryDays))}</p>
+          <p class="flex gap-2 items-center">${ic("lock", "w-4 h-4")}${t("pay_short")}</p>
         </div>
 
         <div class="mt-8 border-t border-line">
-          ${acc("Nota bau", "[Top, heart dan base notes dari MKE.]", true)}
-          ${acc("Cara pakai", "Sembur 2 hingga 3 kali kat nadi: pergelangan tangan, leher, belakang telinga. Jangan gosok. Simpan jauh dari panas dan cahaya matahari.")}
-          ${acc("Pos &amp; pemulangan", `Pos dalam ${esc(S.deliveryDays)} ke seluruh Malaysia. Kos pos ${esc(S.shipping)}. Botol yang belum dibuka boleh dipulangkan dalam ${esc(S.returnDays)} hari. <a class="underline underline-offset-4 text-ink" href="${u("shipping.html")}">Penghantaran</a> · <a class="underline underline-offset-4 text-ink" href="${u("refund.html")}">Pemulangan &amp; refund</a>`)}
+          ${acc(t("notes"), esc(t("notes_ph")), true)}
+          ${acc(t("how_wear"), t("how_wear_txt"))}
+          ${acc(t("ship_returns"), `${esc(t("ship_returns_txt", S.deliveryDays, S.shipping, S.returnDays))} <a class="underline underline-offset-4 text-ink" href="${lu("shipping.html")}">${t("shipping")}</a> · <a class="underline underline-offset-4 text-ink" href="${lu("refund.html")}">${t("refunds")}</a>`)}
         </div>
-        <a target="_blank" rel="noopener" href="https://wa.me/${S.whatsapp}?text=${encodeURIComponent(`Hi MKE, saya nak tanya pasal ${p.name}.`)}" class="mt-6 inline-flex items-center gap-2 text-sm text-ink underline underline-offset-4">${ic("chat", "w-4 h-4")}Ada soalan? WhatsApp kami</a>
+        <a target="_blank" rel="noopener" href="https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t("wa_product", p.name))}" class="mt-6 inline-flex items-center gap-2 text-sm text-ink underline underline-offset-4">${ic("chat", "w-4 h-4")}${t("questions")}</a>
       </div>
     </section>
 
     ${more.length ? `<section class="bg-cream-100 border-t border-line">
       <div class="max-w-7xl mx-auto px-5 md:px-8 py-20">
-        <div class="flex flex-wrap items-end justify-between gap-4"><h2 class="font-serif text-4xl text-ink">Lagi dari ${esc(C.name)}</h2><a href="${curl(C)}" class="text-[11px] uppercase tracking-[.2em] text-ink border-b border-ink pb-1">Tengok semua</a></div>
+        <div class="flex flex-wrap items-end justify-between gap-4"><h2 class="font-serif text-4xl text-ink">${esc(t("more_from", C.name))}</h2><a href="${curl(C)}" class="text-[11px] uppercase tracking-[.2em] text-ink border-b border-ink pb-1">${t("see_all")}</a></div>
         <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10">${more.map((x) => card(x)).join("")}</div>
       </div>
     </section>` : ""}`;
   }
-  /* Soalan lazim. Jawapan dari data.js, bracket kekal sampai MKE isi. */
-  const faq = () => [
-    ["Apa beza Extrait de Parfum, EDP dan EDT?", "Bezanya pada kepekatan minyak wangi. Extrait de Parfum paling pekat (biasanya sekitar 20 hingga 40%), diikuti Eau de Parfum atau EDP (sekitar 15 hingga 20%) dan Eau de Toilette atau EDT (sekitar 5 hingga 15%). Lagi pekat, lagi sikit awak perlu sembur. Semua MKE Signature ialah Extrait de Parfum."],
-    ["Berapa lama bau MKE tahan?", "Bergantung pada jenis kulit, cuaca dan berapa kali awak sembur. Kulit kering biasanya cepat hilang bau, jadi sapu losyen tanpa bau dulu. [MKE isi anggaran jam untuk setiap koleksi.]"],
-    ["Tak boleh hidu dulu, macam mana nak pilih?", `Mula dengan Café Tester Set: 6 bau × 3 ml, RM39. Kalau nak Signature, WhatsApp kami dan cerita bau yang awak suka (manis, segar, kayu, bunga), kami tolong cadangkan.`],
-    ["Combo Mix & Match dan 3 + 1 tu macam mana?", "Mix & Match: pilih mana-mana 2 bau MKE Signature 30 ml, RM85 (biasa RM110). 3 + 1 Scent Bundle: pilih 4 bau, bayar untuk 3 je, RM109. Boleh pilih bau yang sama lebih dari sekali."],
-    ["Berapa lama pos sampai?", `Biasanya ${S.deliveryDays} ke seluruh Malaysia. Kos pos ${S.shipping}. ${S.freeShipping}. Nombor tracking kami hantar melalui WhatsApp dan email.`],
-    ["Boleh bayar guna apa?", "FPX (Maybank2u, CIMB Clicks, Bank Islam dan lain-lain), DuitNow QR, Touch 'n Go eWallet, GrabPay, dan kad Visa atau Mastercard. Bayaran diproses oleh [Billplz]. MKE tak simpan nombor kad atau password bank awak."],
-    ["Kalau tak suka bau, boleh pulang?", `Botol yang belum dibuka, plastik dan seal masih ada, boleh dipulangkan dalam ${S.returnDays} hari lepas sampai. Barang rosak, bocor atau salah hantar, kami ganti atau refund penuh. Baca polisi Pemulangan &amp; refund untuk butiran.`],
-    ["Sesuai buat hadiah tak?", "Sesuai. Combo 2 botol atau set 3 + 1 senang nak bagi, dan label gaya setem MKE Signature nampak kemas. [Balut hadiah: sahkan dengan MKE.]"],
-  ];
+  /* FAQ: answers use data.js, so [brackets] stay until MKE fills them */
+  const faq = () => t("faq", S);
   const faqHTML = () => faq().map(([q, a]) => acc(esc(q), a)).join("");
 
   /* ---------- Quick add di mana-mana halaman ---------- */
   if (DOM) document.addEventListener("click", (e) => { const b = e.target.closest("[data-quick]"); if (b) { e.preventDefault(); add(b.dataset.quick); } });
 
   W.MKE = { $, esc, ic, bottle, photo, toast, add, bag, product, priceOf, sizeLabel, money, money2, priceHTML, fromPrice, collection, subtotal, shippingText, totalText, lineHTML, openDrawer, closeDrawer, clear: () => { bag.items = []; save(); },
-    R, HOME, u, purl, curl, views: { card, product: productView, about, faq, faqHTML } };
+    R, L, LANG, HOME, u, lu, purl, curl, t, PATHS, views: { card, product: productView, about, faq, faqHTML } };
   if (DOM) { header(); footer(); drawerShell(); renderCount(); fillDetails(); }
 })();

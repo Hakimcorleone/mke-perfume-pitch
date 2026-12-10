@@ -109,8 +109,8 @@ T(s, 0.85, 5.15, 5.5, 1.2, ["Prepared for: MKE Perfume", ("By: Hakim, Wartel Tra
 s = prs.slides.add_slide(BLANK); bg(s, PAPER)
 heading(s, "The goal", "What MKE needs")
 goals = [("A store that looks premium", "Cream and white, fine type, real space. The site should feel like the bottle in the customer's hand."),
-         ("Buying in one tap", "\"Masuk troli\" on every bottle, in casual Malay. Pay with FPX, DuitNow QR, TNG, GrabPay or card."),
-         ("Found on Google", "A Malay page for every scent, so people who search \"minyak wangi\" find MKE, not only on TikTok."),
+         ("Buying in one tap", "\"Add to bag\" on every bottle, in English or casual Malay. Pay with FPX, DuitNow QR, TNG, GrabPay or card."),
+         ("Found on Google", "A page for every scent in English and Malay, so people who search \"extrait de parfum\" or \"minyak wangi\" find MKE."),
          ("Less work for the owner", "An AI agent that answers customers, tracks orders and follows up, day and night.")]
 for i, (h, d) in enumerate(goals):
     x = 0.75 + (i % 2) * 4.0; y = 2.05 + (i // 2) * 2.3
@@ -200,7 +200,7 @@ heading(s, "Package 04  ·  RM5,000", "A–Z. We do it all.")
 T(s, 0.75, 1.95, 6.0, 0.8, "For an owner who wants results, not another tool to learn. We build, connect and launch. MKE approves.", size=14, color=TAUPE, font=SERIF, ls=1.2)
 blocks = [("The store", ["Full store with all features", "Payment gateway applied + connected", "Products, photos and prices loaded", "Domain, hosting and email set up"]),
           ("The AI agent", ["Built and trained on MKE's products", "Live on WhatsApp, IG and website chat", "Order status, cart follow-up, leads", "Hand-off to owner for complaints"]),
-          ("Launch", ["Test orders on every payment method", "Owner walkthrough + simple guide", "[30] days support after launch", "Small fixes and tweaks in that period"])]
+          ("Launch", ["Test orders on every payment method", "Owner walkthrough + simple guide", "30 days free support after launch", "Minor touch-ups in that period"])]
 for i, (h, items) in enumerate(blocks):
     x = 0.75 + i * 4.0
     rect(s, x, 3.1, 3.75, 3.55, CREAM)
@@ -236,7 +236,7 @@ footer(s, 8)
 # 09 Monthly costs ---------------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, CREAM)
 heading(s, "After launch", "Monthly running costs")
-mc = [("AI agent", "~RM100", "Model usage and upkeep. Packages 03 and 04."), ("Server", "~RM50", "Keeps the agent running 24/7. Packages 03 and 04."), ("Hosting", "[RM XX]", "Website and domain. All packages.")]
+mc = [("AI agent", "~RM100", "Model usage and upkeep. Packages 03 and 04."), ("Server", "~RM50", "Keeps the agent running 24/7. Packages 03 and 04."), ("Hosting", "~RM7", "Domain about RM80 a year, hosting on Cloudflare's free plan. All packages.")]
 for i, (k, v, d) in enumerate(mc):
     x = 0.75 + i * 4.0
     rect(s, x, 2.0, 3.75, 2.6, WHITE, LINE)
@@ -245,7 +245,7 @@ for i, (k, v, d) in enumerate(mc):
     T(s, x + 0.35, 3.6, 3.1, 0.8, d, size=12, color=SOFT)
 T(s, 0.75, 4.95, 11.9, 0.4, "Payment fees are paid per sale, not monthly", size=17, color=INK, font=SERIF)
 T(s, 0.75, 5.4, 11.9, 0.9, "With Billplz: RM1.25 per FPX payment, 1.5% for DuitNow QR and e-wallets, 1.8% for cards. No monthly fee on the Basic plan. Rates checked 8 Dec 2026, before SST.", size=12.5, color=SOFT, ls=1.2)
-T(s, 0.75, 6.2, 11.9, 0.4, "Start on normal hosting. Move to VPS + CDN only when traffic grows.", size=12.5, color=TAUPE)
+T(s, 0.75, 6.2, 11.9, 0.4, "Start on Cloudflare's free plan. Move to paid hosting only when traffic grows.", size=12.5, color=TAUPE)
 footer(s, 9)
 
 # 10 Built to Malaysian rules ----------------------------------------------------

@@ -1,6 +1,7 @@
-# MKE Perfume. Fail ni untuk domain sebenar (GitHub Pages project site tak baca robots.txt dalam subfolder).
+# MKE Perfume. For the real domain (a GitHub Pages project site does not read robots.txt in a subfolder).
 User-agent: *
 Disallow: /mke-perfume-pitch/mockup/checkout.html
+Disallow: /mke-perfume-pitch/mockup/ms/checkout.html
 Allow: /mke-perfume-pitch/mockup/
 
 Sitemap: https://hakimcorleone.github.io/mke-perfume-pitch/mockup/sitemap.xml

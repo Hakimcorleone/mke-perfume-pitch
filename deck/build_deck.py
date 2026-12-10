@@ -146,7 +146,7 @@ text(s, 1.1, 2.7, 3.9, 3.9, ["Full control of the luxury look and checkout.",
                             ("RM0 monthly on Basic. RM1.25 per FPX payment.", {"before": 10}),
                             ("No 2% platform cut like Shopify.", {"before": 10})], size=17, color=WHITE)
 rows = [("", "A. Custom", "B. Shopify", "C. BCL"),
-        ("Monthly", "Hosting [RM XX]", "RM89–99", "RM0 (free plan)"),
+        ("Monthly", "~RM7 (domain)", "RM89–99", "RM0 (free plan)"),
         ("Fee RM100 FPX", "RM1.25", "RM3.25", "RM1.00"),
         ("E-wallet / QR", "1.5%", "2% + gateway", "1.5–1.6%"),
         ("Design freedom", "Full", "Theme based", "Form style"),
@@ -207,7 +207,7 @@ for i, (n, p, t, feats, hi) in enumerate(pk):
 mx = 9.1
 box(s, mx, 1.95, 3.55, 4.8, SKY)
 text(s, mx + 0.35, 2.7, 3, 0.4, "Monthly", size=17, color=DARK, bold=True)
-for j, (k, v, note) in enumerate([("AI agent", "~RM100", "Model usage + upkeep"), ("Server", "~RM50", "Runs the agent 24/7"), ("Hosting", "[RM XX]", "Website + domain")]):
+for j, (k, v, note) in enumerate([("AI agent", "~RM100", "Model usage + upkeep"), ("Server", "~RM50", "Runs the agent 24/7"), ("Hosting", "~RM7", "Domain; free hosting")]):
     y = 3.3 + j * 1.0
     text(s, mx + 0.35, y, 1.6, 0.4, k, size=14, color=SLATE, bold=True)
     text(s, mx + 1.7, y - 0.07, 1.6, 0.5, v, size=22, color=AZ, font=HEAD, bold=True, align=PP_ALIGN.RIGHT)
@@ -218,7 +218,7 @@ footer(s, 7)
 # 8. Hosting plan ------------------------------------------------------
 s = prs.slides.add_slide(BLANK); bg(s, PAPER)
 title(s, "Start small, grow when sales grow", "Hosting plan")
-stages = [("Stage 1 · Now", "Normal hosting", ["Website on standard hosting", "Gateway handles payments", "Cost: [RM XX] / month"], NAVY, WHITE, ICE),
+stages = [("Stage 1 · Now", "Free hosting", ["Website on Cloudflare's free plan", "Gateway handles payments", "Cost: domain only, ~RM80 / year"], NAVY, WHITE, ICE),
           ("Stage 2 · When traffic grows", "VPS + CDN", ["Own server for more visitors", "CDN serves photos fast across MY", "Same site, no rebuild"], SKY, DARK, SLATE)]
 for i, (k, h, pts, fill, fg, sub) in enumerate(stages):
     x = 0.7 + i * 6.25

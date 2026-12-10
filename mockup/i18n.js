@@ -1,0 +1,203 @@
+/* =========================================================
+   i18n.js: every piece of store text, in English (main) and Malay.
+   Malay is casual ("awak", "troli"), not too rojak.
+   A value can be text, or a function that fills in numbers and names.
+   Used by the browser (app.js, page scripts) and by tools/build.js.
+   After a change here, run inside mockup/:  npm run build
+   ========================================================= */
+window.I18N = {
+  en: {
+    /* language switch */
+    lang_code: "EN", other_code: "BM", switch_label: "Baca dalam Bahasa Melayu", locale: "en_MY", hreflang: "en",
+
+    /* header */
+    nav_all: "Shop all", nav_sets: "Bundles & sets", nav_guide: "Perfume guide", nav_story: "Our story",
+    nav_main: "Main", menu: "Menu", home_aria: "MKE Perfume, home", search: "Search", account: "Account",
+    mock: (x) => `${x} works in the real store`,
+    bag: "Bag", bag_count: (n) => `Bag, ${n} item${n > 1 ? "s" : ""}`, bag_empty_aria: "Bag, empty",
+
+    /* footer */
+    brand_line: "Fine fragrance, made to be worn every day. [Short brand line from MKE.]",
+    news_label: "New launches and offers", news_ph: "Your email", news_btn: "Join",
+    news_note: (b, href) => `By joining, you agree to get emails from ${b} about new launches and offers. Every email has an unsubscribe link. See our <a class="underline underline-offset-2 text-ink" href="${href}">Privacy policy</a>.`,
+    news_thanks: "Thank you. You are on the list.",
+    col_shop: "Shop", col_help: "Help", col_legal: "Legal",
+    shipping: "Shipping", refunds: "Refunds &amp; returns", whatsapp_us: "WhatsApp us",
+    terms: "Terms of sale", privacy: "Privacy policy", delete_data: "Delete my data", delete_anchor: "#delete",
+    sold_by: "Sold by", phone: "Phone", we_accept: "We accept", pay_methods_aria: "Payment methods",
+    rights: (y, b) => `© ${y} ${b}. All prices in RM.`, mockup_by: "Mockup by Wartel Trading", pitch_pack: "Pitch pack",
+
+    /* bag drawer */
+    your_bag: "Your bag", close_bag: "Close bag", bag_is_empty: "Your bag is empty", shop_collection: "Shop the collection",
+    gift_wrap: "Complimentary gift wrapping [confirm with MKE]", subtotal: "Subtotal",
+    ship_note: (s) => `Shipping ${s} is added at checkout. You see the full total before you pay.`,
+    checkout: "Checkout", keep_shopping: "Continue shopping",
+    each: "each", less: (n) => `One less ${n}`, more: (n) => `One more ${n}`, qty: (n) => `Quantity ${n}`,
+    remove: "Remove", remove_aria: (n) => `Remove ${n}`, qty_short: (n) => `Qty ${n}`,
+    added: (n) => `${n} added to your bag`, plus_shipping: "+ shipping", normal_price: (p) => `Normal price ${p}`, bottle: (n) => `${n} bottle`,
+
+    /* product cards and product page */
+    about_sig: (name, n, men) => `${name} is one of ${n} MKE Signature scents${men ? " for men" : ""}. An Extrait de Parfum in 30 ml, the most concentrated type of perfume, so 2 to 3 sprays are enough. Stamp-style label, made for everyday wear or as a gift.`,
+    about_cafe: (name) => `${name} is from the Café Collection by MKE Artistry, inspired by the coffee shop. For people who love sweet, warm perfumes. Want to try first? Get the Café Tester Set, 6 × 3 ml, RM39.`,
+    choose_scents: "Choose scents", add_aria: (n, s) => `Add ${n}, ${s}, to bag`, add_to_bag: "Add to bag", add_short: "Add", from: "From ",
+    home: "Home", photo_note: "Photo from MKE's shop. [Full-size photo from MKE]", you_save: (m) => `You save ${m}`, size: "Size",
+    choose_n: (n) => `Choose ${n} scents`, scent_n: (i) => `Scent ${i}`, free: "(free)", same_scent: "You can choose the same scent more than once.",
+    one_less: "One less", one_more: "One more", buy_now: "Buy now", ships_in: (d) => `Ships in ${d}`, pay_short: "FPX, DuitNow, e-wallet",
+    notes: "Notes", notes_ph: "[Top, heart and base notes from MKE.]",
+    how_wear: "How to wear", how_wear_txt: "Spray 2 to 3 times on pulse points: wrists, neck, behind the ears. Do not rub. Keep away from sun and heat.",
+    ship_returns: "Shipping &amp; returns",
+    ship_returns_txt: (d, s, r) => `Delivery in ${d} across Malaysia. Shipping ${s}. Unopened bottles can be returned within ${r} days.`,
+    wa_product: (n) => `Hi MKE, I have a question about ${n}.`, questions: "Questions? Chat with us",
+    more_from: (c) => `More from ${c}`, see_all: "See all", choose_all: (n) => `Please choose all ${n} scents`,
+
+    /* collection pages */
+    collection: "Collection", n_products: (n) => `${n} products`, products_in: (c) => `${c} products`, other_collections: "Other collections",
+    new_to_perfume: "New to perfume?", guide_teaser: "The difference between Extrait de Parfum, EDP and EDT, and how to make your scent last longer.", read_guide: "Read the perfume guide",
+
+    /* FAQ */
+    faq: (S) => [
+      ["What is the difference between Extrait de Parfum, EDP and EDT?", "It is how much perfume oil is in the bottle. Extrait de Parfum is the strongest (usually about 20 to 40%), then Eau de Parfum or EDP (about 15 to 20%), then Eau de Toilette or EDT (about 5 to 15%). The stronger it is, the fewer sprays you need. Every MKE Signature is an Extrait de Parfum."],
+      ["How long does an MKE scent last?", "It depends on your skin, the weather and how much you spray. Dry skin loses scent faster, so put on an unscented lotion first. [MKE to add an estimate in hours for each collection.]"],
+      ["I cannot smell it first. How do I choose?", "Start with the Café Tester Set: 6 scents × 3 ml, RM39. For Signature, WhatsApp us and tell us what you like (sweet, fresh, woody, floral), and we will suggest a few."],
+      ["How do Mix & Match and 3 + 1 work?", "Mix & Match: any 2 MKE Signature scents in 30 ml, RM85 (normally RM110). 3 + 1 Scent Bundle: choose 4 scents and pay for 3, RM109. You can pick the same scent more than once."],
+      ["How long does delivery take?", `Usually ${S.deliveryDays} across Malaysia. Shipping ${S.shipping}. ${S.freeShipping}. We send the tracking number by WhatsApp and email.`],
+      ["How can I pay?", "FPX (Maybank2u, CIMB Clicks, Bank Islam and more), DuitNow QR, Touch 'n Go eWallet, GrabPay, and Visa or Mastercard. Payments are processed by [Billplz]. MKE never keeps your card number or bank password."],
+      ["Can I return a perfume I do not like?", `Unopened bottles, with the seal and wrap still on, can be returned within ${S.returnDays} days of delivery. If an item is damaged, leaking or wrong, we replace it or refund in full. See our Refunds &amp; returns policy for details.`],
+      ["Does MKE make a good gift?", "Yes. A 2-bottle Mix & Match or the 3 + 1 set is easy to give, and the stamp-style Signature labels look neat. [Gift wrapping: confirm with MKE.]"],
+    ],
+
+    /* home page */
+    meta_home_title: "MKE Perfume | Extrait de Parfum Perfume in Malaysia",
+    meta_home_desc: (n) => `MKE perfume: ${n} Extrait de Parfum scents in 30 ml for RM45, the Café Collection by MKE Artistry, any 2 for RM85. Pay by FPX or DuitNow QR. Delivery across Malaysia.`,
+    hero_eyebrow: "Perfume · Extrait de Parfum", hero_h1: `Scents that<br><em class="font-light">stay</em> with you.`,
+    hero_line: (a, b) => `${a} Signature extraits, a ${b}-scent Café Collection and sets to share. Choose your scent and add it to your bag in one tap.`,
+    hero_alt: "Soft pink and cream flowers", hero_add: (n) => `Add ${n} to bag`,
+    strip_pay: "Pay with FPX, DuitNow QR or e-wallet", strip_ship: "Delivery across Malaysia", strip_sets: "Bundles from RM 85",
+    shop: "Shop", the_collection: "The Collection", filter_aria: "Filter by collection", all: "All",
+    count_line: (n, k) => `${n} products across ${k} collections.`, col_page: (c) => `See the ${c} page`,
+    sets_title: "Mix your own set", sets_line: "Choose your Signature scents for a set, or try the whole Café Collection in small testers first.",
+    choose_your_scents: "Choose your scents",
+    story_alt: "A rose in a glass vase", story_h2: "Made slowly,<br><em>worn every day.</em>",
+    story_p1: "[MKE's story goes here: who started it, where the oils come from, how each scent is made. Two or three short paragraphs.]",
+    story_p2: "[What makes MKE different, in the owner's own words.]", discover: "Discover the scents",
+    start_eyebrow: "Where to start", start_h2: "Choose a collection", bottles_alt: (c) => `${c} bottles`, see_n: (n) => `See ${n} scent${n > 1 ? "s" : ""}`,
+    ask_pre: "Want help choosing?", ask_link: "Ask us on WhatsApp", ask_post: ", tell us the scents you like.", ask_msg: "Hi MKE, can you help me choose a perfume?",
+    notes_alt: "Pink peony flowers", wear_h2: "Spray on skin, not on clothes.",
+    wear_p: "Wrists, neck and behind the ears. Do not rub. Give it a few minutes and the heart of the scent opens up.",
+    faq_eyebrow: "FAQ", faq_h2: "Questions about MKE perfume",
+
+    /* checkout */
+    meta_checkout_title: "Checkout · MKE Perfume", meta_checkout_desc: "MKE Perfume checkout: review your order, shipping and total, then pay by FPX, DuitNow QR or e-wallet.",
+    back_shop: "← Shop", payment: "Payment", secure: "Secure checkout", order_summary: "Order summary",
+    code_ph: "Gift or discount code", apply: "Apply", shipping_fee: "Shipping fee", total: "Total",
+    choose_bank: "Choose your bank", card_no: "Card number", expiry: "Expiry date", cvc: "Security code", card_note: "Mockup only. Do not type a real card.",
+    qr_note: "A QR code appears after you tap Pay.", app_note: "You will be sent to the app to approve the payment.",
+    show_summary: (n) => `Show order summary (${n})`, contact: "Contact", fill_sample: "Fill sample", email: "Email",
+    email_ph: "you@email.com", phone_wa: "Phone (WhatsApp)", delivery: "Delivery", full_name: "Full name", address: "Address",
+    addr_ph: "House no, street, area", postcode: "Postcode", city: "City", state: "State", gift_note: "Add gift wrapping and a note",
+    pay_partner: "All payments are processed securely by our payment partner.", before_pay: "Before you pay", total_to_pay: "Total to pay",
+    price_note: (r, ref, ship) => `Prices are in RM and include all charges. Unopened items can be returned within ${r} days. Read our <a class="underline underline-offset-2 text-ink" href="${ref}" target="_blank" rel="noopener">Refund policy</a> and <a class="underline underline-offset-2 text-ink" href="${ship}" target="_blank" rel="noopener">Shipping</a> details.`,
+    agree: (terms, priv) => `I agree to the <a class="underline underline-offset-2 text-ink" href="${terms}" target="_blank" rel="noopener">Terms of sale</a> and <a class="underline underline-offset-2 text-ink" href="${priv}" target="_blank" rel="noopener">Privacy policy</a>. <span class="text-taupe">(Required)</span>`,
+    agree_err: "Please tick this box to continue.", news_opt: `Send me news and offers by email. <span class="text-taupe">(Optional. Unsubscribe any time.)</span>`,
+    pay_btn: (t) => `Pay ${t}`, no_real_pay: "Mockup: no real payment is made.", sample_name: "Sample Customer",
+    codes_real: "Codes work in the real store", need_name: "Please fill in your name and address", need_phone: "Please enter a valid phone number",
+    need_agree: "Please agree to the Terms and Privacy Policy to pay", scan_to_pay: "Scan to pay", qr_aria: "Sample DuitNow QR code, not payable",
+    qr_help: "Open any banking or e-wallet app and scan. Sample QR, not payable.", i_paid: "I have paid", cancel: "Cancel",
+    opening: (m) => `Opening ${m}`, gateway_note: "In the real store, payment happens on the gateway's secure page, then returns here.",
+    order_no: (n) => `Order ${n}`, thanks: (n) => `Thank you, ${n}.`, confirmed: "Your order is confirmed. A receipt is on its way to your email and WhatsApp.",
+    paid_with: "Paid with", track_msg: (n) => `Hi MKE, I want to check my order ${n}.`, track: "Track on WhatsApp",
+  },
+
+  ms: {
+    lang_code: "BM", other_code: "EN", switch_label: "Read in English", locale: "ms_MY", hreflang: "ms",
+
+    nav_all: "Semua perfume", nav_sets: "Set & combo", nav_guide: "Panduan perfume", nav_story: "Kisah kami",
+    nav_main: "Utama", menu: "Menu", home_aria: "MKE Perfume, halaman utama", search: "Cari", account: "Akaun",
+    mock: (x) => `${x}: ada dalam kedai sebenar`,
+    bag: "Troli", bag_count: (n) => `Troli, ${n} barang`, bag_empty_aria: "Troli, kosong",
+
+    brand_line: "Minyak wangi yang sedap dipakai hari-hari. [Ayat ringkas brand dari MKE.]",
+    news_label: "Produk baru &amp; promo", news_ph: "Email awak", news_btn: "Langgan",
+    news_note: (b, href) => `Bila langgan, awak setuju terima email dari ${b} pasal produk baru dan promo. Setiap email ada link untuk berhenti langgan. Baca <a class="underline underline-offset-2 text-ink" href="${href}">Polisi privasi</a> kami.`,
+    news_thanks: "Terima kasih! Email awak dah masuk senarai.",
+    col_shop: "Kedai", col_help: "Bantuan", col_legal: "Polisi",
+    shipping: "Penghantaran", refunds: "Pemulangan &amp; refund", whatsapp_us: "WhatsApp kami",
+    terms: "Terma jualan", privacy: "Polisi privasi", delete_data: "Padam data saya", delete_anchor: "#padam",
+    sold_by: "Dijual oleh", phone: "Tel", we_accept: "Cara bayar", pay_methods_aria: "Cara bayar",
+    rights: (y, b) => `© ${y} ${b}. Semua harga dalam RM.`, mockup_by: "Mockup oleh Wartel Trading", pitch_pack: "Pitch pack",
+
+    your_bag: "Troli awak", close_bag: "Tutup troli", bag_is_empty: "Troli awak masih kosong", shop_collection: "Tengok koleksi",
+    gift_wrap: "Balut hadiah percuma [sahkan dengan MKE]", subtotal: "Subjumlah",
+    ship_note: (s) => `Kos pos ${s} dicampur masa checkout. Awak nampak jumlah penuh sebelum bayar.`,
+    checkout: "Checkout", keep_shopping: "Sambung pilih",
+    each: "seunit", less: (n) => `Kurang satu ${n}`, more: (n) => `Tambah satu ${n}`, qty: (n) => `Kuantiti ${n}`,
+    remove: "Buang", remove_aria: (n) => `Buang ${n}`, qty_short: (n) => `Kuantiti ${n}`,
+    added: (n) => `${n} dah masuk troli`, plus_shipping: "+ pos", normal_price: (p) => `Harga biasa ${p}`, bottle: (n) => `Botol ${n}`,
+
+    about_sig: (name, n, men) => `${name} ialah salah satu daripada ${n} bau MKE Signature${men ? " untuk lelaki" : ""}. Extrait de Parfum 30 ml, jenis perfume paling pekat, jadi 2 hingga 3 semburan dah cukup. Label gaya setem, sesuai pakai sendiri atau buat hadiah.`,
+    about_cafe: (name) => `${name} dari Café Collection by MKE Artistry, bau yang diinspirasi kedai kopi. Untuk yang suka perfume manis dan hangat. Nak cuba dulu? Ambil Café Tester Set, 6 × 3 ml, RM39.`,
+    choose_scents: "Pilih bau", add_aria: (n, s) => `Masukkan ${n}, ${s}, ke troli`, add_to_bag: "Masuk troli", add_short: "Tambah", from: "Dari ",
+    home: "Utama", photo_note: "Gambar dari kedai MKE. [Gambar saiz penuh dari MKE]", you_save: (m) => `Jimat ${m}`, size: "Saiz",
+    choose_n: (n) => `Pilih ${n} bau`, scent_n: (i) => `Bau ${i}`, free: "(percuma)", same_scent: "Boleh pilih bau yang sama lebih dari sekali.",
+    one_less: "Kurang satu", one_more: "Tambah satu", buy_now: "Beli sekarang", ships_in: (d) => `Pos dalam ${d}`, pay_short: "FPX, DuitNow, e-wallet",
+    notes: "Nota bau", notes_ph: "[Top, heart dan base notes dari MKE.]",
+    how_wear: "Cara pakai", how_wear_txt: "Sembur 2 hingga 3 kali kat nadi: pergelangan tangan, leher, belakang telinga. Jangan gosok. Simpan jauh dari panas dan cahaya matahari.",
+    ship_returns: "Pos &amp; pemulangan",
+    ship_returns_txt: (d, s, r) => `Pos dalam ${d} ke seluruh Malaysia. Kos pos ${s}. Botol yang belum dibuka boleh dipulangkan dalam ${r} hari.`,
+    wa_product: (n) => `Hi MKE, saya nak tanya pasal ${n}.`, questions: "Ada soalan? WhatsApp kami",
+    more_from: (c) => `Lagi dari ${c}`, see_all: "Tengok semua", choose_all: (n) => `Sila pilih semua ${n} bau`,
+
+    collection: "Koleksi", n_products: (n) => `${n} produk`, products_in: (c) => `Produk ${c}`, other_collections: "Koleksi lain",
+    new_to_perfume: "Baru nak kenal perfume?", guide_teaser: "Beza Extrait de Parfum, EDP dan EDT, dan cara pakai supaya bau tahan lebih lama.", read_guide: "Baca panduan perfume",
+
+    faq: (S) => [
+      ["Apa beza Extrait de Parfum, EDP dan EDT?", "Bezanya pada kepekatan minyak wangi. Extrait de Parfum paling pekat (biasanya sekitar 20 hingga 40%), diikuti Eau de Parfum atau EDP (sekitar 15 hingga 20%) dan Eau de Toilette atau EDT (sekitar 5 hingga 15%). Lagi pekat, lagi sikit awak perlu sembur. Semua MKE Signature ialah Extrait de Parfum."],
+      ["Berapa lama bau MKE tahan?", "Bergantung pada jenis kulit, cuaca dan berapa kali awak sembur. Kulit kering biasanya cepat hilang bau, jadi sapu losyen tanpa bau dulu. [MKE isi anggaran jam untuk setiap koleksi.]"],
+      ["Tak boleh hidu dulu, macam mana nak pilih?", "Mula dengan Café Tester Set: 6 bau × 3 ml, RM39. Kalau nak Signature, WhatsApp kami dan cerita bau yang awak suka (manis, segar, kayu, bunga), kami tolong cadangkan."],
+      ["Combo Mix & Match dan 3 + 1 tu macam mana?", "Mix & Match: pilih mana-mana 2 bau MKE Signature 30 ml, RM85 (biasa RM110). 3 + 1 Scent Bundle: pilih 4 bau, bayar untuk 3 je, RM109. Boleh pilih bau yang sama lebih dari sekali."],
+      ["Berapa lama pos sampai?", `Biasanya ${S.deliveryDays} ke seluruh Malaysia. Kos pos ${S.shipping}. ${S.freeShipping}. Nombor tracking kami hantar melalui WhatsApp dan email.`],
+      ["Boleh bayar guna apa?", "FPX (Maybank2u, CIMB Clicks, Bank Islam dan lain-lain), DuitNow QR, Touch 'n Go eWallet, GrabPay, dan kad Visa atau Mastercard. Bayaran diproses oleh [Billplz]. MKE tak simpan nombor kad atau password bank awak."],
+      ["Kalau tak suka bau, boleh pulang?", `Botol yang belum dibuka, plastik dan seal masih ada, boleh dipulangkan dalam ${S.returnDays} hari lepas sampai. Barang rosak, bocor atau salah hantar, kami ganti atau refund penuh. Baca polisi Pemulangan &amp; refund untuk butiran.`],
+      ["Sesuai buat hadiah tak?", "Sesuai. Combo 2 botol atau set 3 + 1 senang nak bagi, dan label gaya setem MKE Signature nampak kemas. [Balut hadiah: sahkan dengan MKE.]"],
+    ],
+
+    meta_home_title: "MKE Perfume | Minyak Wangi Extrait de Parfum Malaysia",
+    meta_home_desc: (n) => `Minyak wangi MKE: ${n} bau Extrait de Parfum 30 ml RM45, Café Collection by MKE Artistry, combo 2 botol RM85. Bayar FPX, DuitNow QR. Pos seluruh Malaysia.`,
+    hero_eyebrow: "Minyak wangi · Extrait de Parfum", hero_h1: `Bau yang<br><em class="font-light">orang</em> ingat.`,
+    hero_line: (a, b) => `${a} bau Extrait de Parfum MKE Signature, ${b} bau Café Collection, dan combo untuk buat hadiah. Pilih bau, tekan sekali, terus masuk troli.`,
+    hero_alt: "Bunga merah jambu dan krim", hero_add: (n) => `Masukkan ${n} ke troli`,
+    strip_pay: "Bayar guna FPX, DuitNow QR, e-wallet", strip_ship: "Pos ke seluruh Malaysia", strip_sets: "Combo dari RM 85",
+    shop: "Kedai", the_collection: "Semua perfume", filter_aria: "Tapis ikut koleksi", all: "Semua",
+    count_line: (n, k) => `${n} produk dalam ${k} koleksi.`, col_page: (c) => `Halaman ${c}`,
+    sets_title: "Mix set sendiri", sets_line: "Pilih bau Signature untuk combo awak, atau cuba semua bau Café Collection dalam botol tester kecil dulu.",
+    choose_your_scents: "Pilih bau awak",
+    story_alt: "Bunga ros dalam pasu kaca", story_h2: "Dibuat perlahan,<br><em>dipakai hari-hari.</em>",
+    story_p1: "[Kisah MKE di sini: siapa yang mulakan, minyak wangi dari mana, macam mana setiap bau dibuat. Dua tiga perenggan pendek.]",
+    story_p2: "[Apa yang buat MKE lain dari yang lain, ikut ayat owner sendiri.]", discover: "Kenali bau-bau kami",
+    start_eyebrow: "Nak mula dari mana?", start_h2: "Pilih koleksi", bottles_alt: (c) => `Botol ${c}`, see_n: (n) => `Tengok ${n} bau`,
+    ask_pre: "Pening nak pilih?", ask_link: "Tanya kami kat WhatsApp", ask_post: ", cerita je bau yang awak suka.", ask_msg: "Hi MKE, boleh tolong saya pilih perfume?",
+    notes_alt: "Bunga peony merah jambu", wear_h2: "Sembur kat kulit, bukan kat baju.",
+    wear_p: "Pergelangan tangan, leher dan belakang telinga. Jangan gosok. Tunggu beberapa minit, nanti bau sebenar (heart notes) mula keluar.",
+    faq_eyebrow: "Soalan lazim", faq_h2: "Soalan pasal perfume MKE",
+
+    meta_checkout_title: "Checkout · MKE Perfume", meta_checkout_desc: "Checkout MKE Perfume: semak pesanan, kos pos dan jumlah, kemudian bayar dengan FPX, DuitNow QR atau e-wallet.",
+    back_shop: "← Kedai", payment: "Bayaran", secure: "Checkout selamat", order_summary: "Ringkasan pesanan",
+    code_ph: "Kod diskaun atau hadiah", apply: "Guna", shipping_fee: "Kos pos", total: "Jumlah",
+    choose_bank: "Pilih bank awak", card_no: "Nombor kad", expiry: "Tarikh luput", cvc: "Kod keselamatan", card_note: "Mockup je. Jangan taip kad sebenar.",
+    qr_note: "Kod QR keluar lepas awak tekan Bayar.", app_note: "Awak akan dibawa ke app untuk sahkan bayaran.",
+    show_summary: (n) => `Tengok ringkasan pesanan (${n})`, contact: "Hubungi", fill_sample: "Isi contoh", email: "Email",
+    email_ph: "awak@email.com", phone_wa: "No. telefon (WhatsApp)", delivery: "Penghantaran", full_name: "Nama penuh", address: "Alamat",
+    addr_ph: "No. rumah, jalan, taman", postcode: "Poskod", city: "Bandar", state: "Negeri", gift_note: "Balut hadiah dan tulis nota",
+    pay_partner: "Semua bayaran diproses dengan selamat oleh rakan pembayaran kami.", before_pay: "Semak sebelum bayar", total_to_pay: "Jumlah perlu bayar",
+    price_note: (r, ref, ship) => `Harga dalam RM, termasuk semua caj. Barang yang belum dibuka boleh dipulangkan dalam ${r} hari. Baca <a class="underline underline-offset-2 text-ink" href="${ref}" target="_blank" rel="noopener">Polisi refund</a> dan info <a class="underline underline-offset-2 text-ink" href="${ship}" target="_blank" rel="noopener">Penghantaran</a>.`,
+    agree: (terms, priv) => `Saya setuju dengan <a class="underline underline-offset-2 text-ink" href="${terms}" target="_blank" rel="noopener">Terma jualan</a> dan <a class="underline underline-offset-2 text-ink" href="${priv}" target="_blank" rel="noopener">Polisi privasi</a>. <span class="text-taupe">(Wajib)</span>`,
+    agree_err: "Sila tanda kotak ni untuk teruskan.", news_opt: `Hantar berita dan promo ke email saya. <span class="text-taupe">(Pilihan. Boleh berhenti bila-bila masa.)</span>`,
+    pay_btn: (t) => `Bayar ${t}`, no_real_pay: "Mockup: tiada bayaran sebenar dibuat.", sample_name: "Pelanggan Contoh",
+    codes_real: "Kod boleh guna dalam kedai sebenar", need_name: "Sila isi nama dan alamat awak", need_phone: "Sila masukkan nombor telefon yang betul",
+    need_agree: "Sila setuju dengan Terma dan Polisi Privasi dulu sebelum bayar", scan_to_pay: "Imbas untuk bayar", qr_aria: "Contoh kod QR DuitNow, tak boleh bayar",
+    qr_help: "Buka mana-mana app bank atau e-wallet dan imbas. QR contoh, tak boleh bayar.", i_paid: "Saya dah bayar", cancel: "Batal",
+    opening: (m) => `Membuka ${m}`, gateway_note: "Dalam kedai sebenar, bayaran dibuat di halaman selamat gateway, lepas tu balik ke sini.",
+    order_no: (n) => `Pesanan ${n}`, thanks: (n) => `Terima kasih, ${n}!`, confirmed: "Pesanan awak dah disahkan. Resit sedang dihantar ke email dan WhatsApp awak.",
+    paid_with: "Bayar guna", track_msg: (n) => `Hi MKE, saya nak semak pesanan ${n}.`, track: "Jejak di WhatsApp",
+  },
+};
