@@ -109,8 +109,8 @@ T(s, 0.85, 5.15, 5.5, 1.2, ["Prepared for: MKE Perfume", ("By: Hakim, Wartel Tra
 s = prs.slides.add_slide(BLANK); bg(s, PAPER)
 heading(s, "The goal", "What MKE needs")
 goals = [("A store that looks premium", "Cream and white, fine type, real space. The site should feel like the bottle in the customer's hand."),
-         ("Buying in one tap", "Add to bag on every bottle. Checkout with FPX, DuitNow QR, TNG, GrabPay or card."),
-         ("Room to grow", "Perfume now. Body mist, gift sets and new products later, on the same store."),
+         ("Buying in one tap", "\"Masuk troli\" on every bottle, in casual Malay. Pay with FPX, DuitNow QR, TNG, GrabPay or card."),
+         ("Found on Google", "A Malay page for every scent, so people who search \"minyak wangi\" find MKE, not only on TikTok."),
          ("Less work for the owner", "An AI agent that answers customers, tracks orders and follows up, day and night.")]
 for i, (h, d) in enumerate(goals):
     x = 0.75 + (i % 2) * 4.0; y = 2.05 + (i // 2) * 2.3

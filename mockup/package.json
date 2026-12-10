@@ -1,0 +1,8 @@
+{
+  "name": "mke-perfume-store-mockup",
+  "private": true,
+  "description": "MKE Perfume store mockup. Static HTML; tools/ builds the SEO pages from data.js.",
+  "scripts": {
+    "build": "python3 tools/build_legal.py && node tools/build.js"
+  }
+}

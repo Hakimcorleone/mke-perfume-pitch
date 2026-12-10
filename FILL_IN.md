@@ -43,18 +43,34 @@ The mockup now uses MKE's real products, photos and shop prices (`mockup/data.js
 - [ ] SSM number for the footer
 
 ## Legal and compliance (before launch)
-The mockup now has `mockup/privacy.html`, `terms.html`, `refund.html` and `shipping.html`.
-All four are marked "Template, to be reviewed before launch".
+The mockup now has `mockup/privacy.html`, `terms.html`, `refund.html` and `shipping.html`, in Bahasa Malaysia (privacy also has an English copy below).
+All four are marked "Templat, perlu disemak sebelum launch".
+Edit them in `mockup/tools/build_legal.py`, then run `npm run build` inside `mockup/`.
 - [ ] Registered business name, SSM no. and full business address (`mockup/data.js` → `business`)
 - [ ] Business phone and email for the footer and legal pages (`mockup/data.js` → `business`)
 - [ ] Return window in days `[7]` (`mockup/data.js` → `returnDays`)
 - [ ] Refund rules: which items can be returned (unopened only? Discovery Sets?), who pays return shipping, refund time `[14]` days, report window for damaged items `[48 hours]` (`refund.html`)
 - [ ] Order cancel cut-off time and out-of-stock refund time (`terms.html`)
 - [ ] Prices include SST or not (`terms.html`)
-- [ ] Courier name, payment gateway, hosting and email providers (privacy "Who we share it with")
+- [ ] Courier name, payment gateway, hosting and email providers (privacy "Dengan siapa kami berkongsi")
 - [ ] How long data is kept: orders `[7]` years, chats `[12]` months, reply time for requests `[21]` days
 - [ ] Data protection officer name and contact (privacy section 9)
 - [ ] Any analytics or ad cookies (privacy section 2)
-- [ ] Which version wins if EN and BM differ (privacy section 1)
+- [ ] Which version wins if BM and EN differ (privacy section 1, now set to `[Bahasa Malaysia]`)
 - [ ] "Last updated" date on each legal page
 - [ ] Who reviews the legal pages before launch (a lawyer or PDPA adviser): `[reviewer]`
+- [ ] Crossed-out "harga biasa" (RM55, RM9 and so on) must be a real price MKE sold at before. Terms section 3 says so in `[brackets]` until MKE confirms
+
+## Malay copy and SEO
+The store is now in casual Malay ("awak", "troli", "Masuk troli"). Policy pages use "anda" because they are formal documents.
+SEO pages are built from `mockup/data.js` by `mockup/tools/build.js`. After any change to `data.js`, run `npm run build` inside `mockup/` and commit the result.
+- [ ] MKE reads the Malay copy once (home, product page, FAQ, guide) and marks anything that does not sound like them
+- [ ] Real domain: set `seo.site` in `mockup/data.js` (e.g. `https://mkeperfume.com.my/`)
+- [ ] **At launch only:** set `seo.indexable: true` and rebuild. The demo stays `noindex` on purpose, because its checkout is fake and customers must not find it on Google
+- [ ] TikTok and Instagram links for `seo.sameAs` (shown to Google as MKE's official accounts)
+- [ ] Scent notes for each product (`[Top, heart dan base notes dari MKE.]`): this is the biggest SEO gain after launch, because people search by notes ("perfume vanilla", "perfume oud")
+- [ ] Gender or style per scent (lelaki / perempuan / unisex, manis / segar / kayu). Only the "Man ..." scents are tagged lelaki now
+- [ ] How long each collection lasts on skin, for FAQ "Berapa lama bau MKE tahan?". Use MKE's own honest estimate, not a promise
+- [ ] Do not add other brands' names ("inspired by Sauvage" and so on) to titles or descriptions. MKE's call, but it risks trademark complaints and rejected Google listings
+- [ ] At launch: verify Google Search Console, submit `sitemap.xml`, set up Google Merchant Center (free listings) in MKE's name
+- [ ] Old links `product.html?id=...` still work: they forward to the new `produk/<id>/` pages

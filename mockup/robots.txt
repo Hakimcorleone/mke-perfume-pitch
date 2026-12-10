@@ -1,0 +1,6 @@
+# MKE Perfume. Fail ni untuk domain sebenar (GitHub Pages project site tak baca robots.txt dalam subfolder).
+User-agent: *
+Disallow: /mke-perfume-pitch/mockup/checkout.html
+Allow: /mke-perfume-pitch/mockup/
+
+Sitemap: https://hakimcorleone.github.io/mke-perfume-pitch/mockup/sitemap.xml

@@ -1,100 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="ms">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MKE Perfume</title>
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#fdfbf7">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="theme.js"></script>
-<link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-cream-50 font-sans font-light text-ink-soft antialiased">
-<div id="header"></div>
-<main id="page"></main>
-<div id="footer"></div>
-
+<body>
+<!-- Link lama product.html?id=... dihantar ke alamat baru produk/<id>/ -->
+<p style="font-family:sans-serif;padding:24px">Sekejap, sedang buka produk...</p>
 <script src="data.js"></script>
-<script src="app.js"></script>
 <script>
-/* Product page: product.html?id=myself */
 (function () {
-  const S = SHOP, { $, esc, ic, photo, add, toast, money, priceHTML, collection } = MKE;
-  const id = new URLSearchParams(location.search).get("id");
-  const p = S.products.find((x) => x.id === id) || S.products[0];
-  const C = collection(p.collection);
-  document.title = `${p.name} · MKE Perfume`;
-  let size = p.sizes[0].id, qty = 1;
-  const pool = S.products.filter((x) => x.collection === S.bundlePool);
-  const picks = Array(p.picks || 0).fill("");
-
-  const acc = (t, body, open = false) => `<details class="border-b border-line" ${open ? "open" : ""}><summary class="flex justify-between items-center py-5 cursor-pointer list-none text-[12px] uppercase tracking-[.22em] text-ink">${t}<span class="plus text-xl font-light transition" aria-hidden="true">+</span></summary><div class="pb-6 text-sm leading-relaxed text-taupe">${body}</div></details>`;
-  const pickers = () => !p.picks ? "" : `
-    <fieldset class="mt-8"><legend class="text-[11px] uppercase tracking-[.22em] text-ink">Choose ${p.picks} scents</legend>
-      <div class="mt-3 grid sm:grid-cols-2 gap-2">${picks.map((v, i) => `<label class="block"><span class="sr-only">Scent ${i + 1}</span>
-        <select data-pick="${i}" class="w-full border ${v ? "border-ink" : "border-line"} bg-white px-3 py-3.5 text-sm text-ink"><option value="">Scent ${i + 1}${p.id === "scent-bundle" && i === 3 ? " (free)" : ""}</option>${pool.map((x) => `<option value="${x.id}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`).join("")}</div>
-      <p class="mt-2 text-xs text-taupe">You can choose the same scent more than once.</p></fieldset>`;
-
-  function render() {
-    const sz = p.sizes.find((x) => x.id === size);
-    const more = S.products.filter((x) => x.id !== p.id && x.collection === p.collection).slice(0, 4);
-    $("#page").innerHTML = `
-    <nav aria-label="Breadcrumb" class="max-w-7xl mx-auto px-5 md:px-8 pt-6 text-[11px] uppercase tracking-[.18em] text-taupe"><a href="index.html">Home</a> / <a href="index.html#shop">${esc(C.name)}</a> / <span class="text-ink">${esc(p.name)}</span></nav>
-    <section class="max-w-7xl mx-auto md:px-8 pt-6 pb-20 grid md:grid-cols-12 gap-8 md:gap-14">
-      <div class="md:col-span-7"><div class="relative aspect-square bg-cream-200 overflow-hidden">${photo(p, "w-full h-full object-cover", true)}</div>
-        <p class="mt-3 px-5 md:px-0 text-[11px] text-taupe">Photo from MKE's shop. [Full-size photo from MKE]</p></div>
-
-      <div class="md:col-span-5 px-5 md:px-0 md:sticky md:top-28 self-start">
-        <p class="eyebrow">${esc(C.name)}${p.type ? " · " + esc(p.type) : ""}</p>
-        <h1 class="mt-3 font-serif text-5xl md:text-6xl leading-none text-ink">${esc(p.name)}</h1>
-        <p class="mt-5 text-[15px] leading-relaxed text-taupe">${esc(p.desc || C.line)}</p>
-        <p class="mt-6 font-serif text-3xl">${priceHTML(sz)}</p>
-        ${sz.was ? `<p class="mt-1 text-xs text-taupe">You save ${money(sz.was - sz.price)}</p>` : ""}
-
-        ${p.sizes.length > 1 || !p.picks ? `<p class="mt-8 text-[11px] uppercase tracking-[.22em] text-ink">Size</p>
-        <div class="mt-3 grid grid-cols-3 gap-2">${p.sizes.map((x) => `<button data-s="${x.id}" aria-pressed="${x.id === size}" class="py-3.5 border text-sm transition ${x.id === size ? "border-ink bg-ink text-cream-50" : "border-line hover:border-ink text-ink"}">${esc(x.label)}</button>`).join("")}</div>` : ""}
-        ${pickers()}
-
-        <div class="mt-6 flex gap-3">
-          <div class="flex items-center border border-line"><button data-q="-1" aria-label="One less" class="w-11 h-14 grid place-items-center">${ic("minus", "w-4 h-4")}</button><span class="w-8 text-center text-ink" aria-live="polite" aria-label="Quantity ${qty}">${qty}</span><button data-q="1" aria-label="One more" class="w-11 h-14 grid place-items-center">${ic("plus", "w-4 h-4")}</button></div>
-          <button id="addBtn" class="btn-dark flex-1 h-14 !py-0">Add to bag</button>
-        </div>
-        <button id="buyBtn" class="btn-line w-full mt-3 h-14 !py-0">Buy now</button>
-
-        <div class="mt-6 grid grid-cols-2 gap-3 text-xs text-taupe">
-          <p class="flex gap-2 items-center">${ic("truck", "w-4 h-4")}Ships in ${esc(S.deliveryDays)}</p>
-          <p class="flex gap-2 items-center">${ic("lock", "w-4 h-4")}FPX, DuitNow, e-wallet</p>
-        </div>
-
-        <div class="mt-8 border-t border-line">
-          ${acc("Notes", "[Top, heart and base notes from MKE.]", true)}
-          ${acc("How to wear", "Spray 2 to 3 times on pulse points: wrists, neck, behind the ears. Do not rub. Keep away from sun and heat.")}
-          ${acc("Shipping & returns", `Delivery in ${esc(S.deliveryDays)} across Malaysia. Shipping ${esc(S.shipping)}. Unopened bottles can be returned within ${esc(S.returnDays)} days. <a class="underline underline-offset-4 text-ink" href="shipping.html">Shipping</a> · <a class="underline underline-offset-4 text-ink" href="refund.html">Refunds &amp; returns</a>`)}
-        </div>
-        <a target="_blank" rel="noopener" href="https://wa.me/${S.whatsapp}?text=${encodeURIComponent(`Hi MKE, I have a question about ${p.name}.`)}" class="mt-6 inline-flex items-center gap-2 text-sm text-ink underline underline-offset-4">${ic("chat", "w-4 h-4")}Questions? Chat with us</a>
-      </div>
-    </section>
-
-    ${more.length ? `<section class="bg-cream-100 border-t border-line">
-      <div class="max-w-7xl mx-auto px-5 md:px-8 py-20">
-        <h2 class="font-serif text-4xl text-ink">More from ${esc(C.name)}</h2>
-        <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10">${more.map((x) => `
-          <article class="group"><a href="product.html?id=${x.id}" class="block aspect-square bg-cream-200 overflow-hidden" tabindex="-1">${photo(x, "w-full h-full object-cover transition duration-700 group-hover:scale-[1.04]")}</a>
-          <div class="mt-4 flex justify-between gap-3"><div class="min-w-0"><a href="product.html?id=${x.id}" class="block font-serif text-xl text-ink">${esc(x.name)}</a><p class="text-sm">${priceHTML(x.sizes[0])}</p></div>
-          ${x.picks ? "" : `<button data-quick="${x.id}" class="self-start w-9 h-9 shrink-0 border border-line hover:bg-ink hover:text-cream-50 grid place-items-center transition" aria-label="Add ${esc(x.name)} to bag">${ic("plus", "w-4 h-4")}</button>`}</div></article>`).join("")}</div>
-      </div>
-    </section>` : ""}`;
-
-    $("#page").querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { size = b.dataset.s; render(); $(`[data-s="${size}"]`).focus(); }));
-    $("#page").querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { const d = b.dataset.q; qty = Math.max(1, Math.min(9, qty + +d)); render(); $(`[data-q="${d}"]`).focus(); }));
-    $("#page").querySelectorAll("[data-pick]").forEach((sel) => (sel.onchange = () => { picks[+sel.dataset.pick] = sel.value; sel.classList.toggle("border-ink", !!sel.value); sel.classList.toggle("border-line", !sel.value); }));
-    $("#page").querySelectorAll("[data-quick]").forEach((b) => (b.onclick = () => add(b.dataset.quick)));
-    const ready = () => { if (!p.picks || picks.every(Boolean)) return true; toast(`Please choose all ${p.picks} scents`); $(`[data-pick="${picks.findIndex((v) => !v)}"]`).focus(); return false; };
-    $("#addBtn").onclick = () => ready() && add(p.id, size, qty, true, p.picks ? [...picks] : undefined);
-    $("#buyBtn").onclick = () => { if (!ready()) return; add(p.id, size, qty, false, p.picks ? [...picks] : undefined); location.href = "checkout.html"; };
-  }
-  render();
+  var id = new URLSearchParams(location.search).get("id");
+  var ok = id && SHOP.products.some(function (p) { return p.id === id; });
+  location.replace(ok ? "produk/" + id + "/" : "./");
 })();
 </script>
 </body>
