@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="style.css">
 <style>
   .fld { width: 100%; border: 1px solid #e5dccf; background: #fff; padding: 14px 14px; color: #1c1915; }
-  .fld:focus { outline: none; border-color: #1c1915; }
-  .lbl { display: block; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #8a7d6d; margin-bottom: 6px; }
+  .fld:focus { outline: none; border-color: #1c1915; box-shadow: 0 0 0 1px #1c1915; }
+  .lbl { display: block; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #6f6354; margin-bottom: 6px; }
 </style>
 </head>
 <body class="bg-cream-50 font-sans font-light text-ink-soft antialiased">
@@ -25,7 +25,7 @@
 </header>
 
 <main id="page" class="max-w-6xl mx-auto md:px-8 grid md:grid-cols-12 md:gap-14"></main>
-<div id="overlay" class="fixed inset-0 z-[80] hidden items-center justify-center bg-cream-50/95 backdrop-blur px-6 text-center"></div>
+<div id="overlay" role="dialog" aria-modal="true" aria-label="Payment" class="fixed inset-0 z-[80] hidden items-center justify-center bg-cream-50/95 backdrop-blur px-6 text-center"></div>
 
 <script src="data.js"></script>
 <script src="app.js"></script>
@@ -45,14 +45,14 @@
     <div class="bg-cream-100 md:bg-transparent px-5 md:px-0 py-6 md:py-0">
       <p class="text-[11px] uppercase tracking-[.22em] text-ink">Order summary</p>
       <div class="mt-2">${bag.items.map((it, i) => lineHTML(it, i, false)).join("")}</div>
-      <div class="flex gap-2 py-4 border-t border-line"><input placeholder="Gift or discount code" class="fld !py-3 flex-1"><button type="button" id="codeBtn" class="border border-ink px-5 text-[11px] uppercase tracking-[.2em] text-ink">Apply</button></div>
-      <div class="space-y-2 py-4 border-t border-line text-sm"><div class="flex justify-between"><span>Subtotal</span><span class="text-ink">RM [TOTAL]</span></div><div class="flex justify-between"><span>Shipping</span><span class="text-ink">${esc(S.shipping)}</span></div></div>
+      <div class="flex gap-2 py-4 border-t border-line"><input aria-label="Gift or discount code" placeholder="Gift or discount code" class="fld !py-3 flex-1 min-w-0"><button type="button" id="codeBtn" class="border border-ink px-5 text-[11px] uppercase tracking-[.2em] text-ink">Apply</button></div>
+      <div class="space-y-2 py-4 border-t border-line text-sm"><div class="flex justify-between"><span>Subtotal</span><span class="text-ink">RM [TOTAL]</span></div><div class="flex justify-between"><span>Shipping fee</span><span class="text-ink">${esc(S.shipping)}</span></div></div>
       <div class="flex justify-between items-baseline py-4 border-t border-line"><span class="text-[12px] uppercase tracking-[.22em] text-ink">Total</span><span class="font-serif text-3xl text-ink">RM [TOTAL]</span></div>
     </div>`;
 
   function extra() {
-    if (pay === "fpx") return `<div class="mt-4"><label class="lbl">Choose your bank</label><select class="fld">${S.banks.map((b) => `<option>${esc(b)}</option>`).join("")}</select></div>`;
-    if (pay === "card") return `<div class="mt-4 space-y-3"><input class="fld" placeholder="Card number" inputmode="numeric"><div class="grid grid-cols-2 gap-3"><input class="fld" placeholder="MM / YY"><input class="fld" placeholder="CVC" inputmode="numeric"></div><p class="text-[11px] text-taupe">Mockup only. Do not type a real card.</p></div>`;
+    if (pay === "fpx") return `<div class="mt-4"><label class="lbl" for="f-bank">Choose your bank</label><select id="f-bank" name="bank" class="fld">${S.banks.map((b) => `<option>${esc(b)}</option>`).join("")}</select></div>`;
+    if (pay === "card") return `<div class="mt-4 space-y-3"><input class="fld" aria-label="Card number" placeholder="Card number" inputmode="numeric"><div class="grid grid-cols-2 gap-3"><input class="fld" aria-label="Expiry date" placeholder="MM / YY"><input class="fld" aria-label="Security code" placeholder="CVC" inputmode="numeric"></div><p class="text-[11px] text-taupe">Mockup only. Do not type a real card.</p></div>`;
     return `<p class="mt-3 text-xs text-taupe">${pay === "duitnow" ? "A QR code appears after you tap Pay." : "You will be sent to the app to approve the payment."}</p>`;
   }
 
@@ -65,18 +65,18 @@
       <form id="co" class="md:col-span-7 md:order-1 px-5 md:px-0 py-10 md:py-12 space-y-12" novalidate>
         <section>
           <div class="flex items-end justify-between"><h2 class="font-serif text-3xl text-ink">Contact</h2><button type="button" id="fill" class="text-[11px] uppercase tracking-[.18em] text-taupe underline underline-offset-4">Fill sample</button></div>
-          <div class="mt-5 grid sm:grid-cols-2 gap-4"><div><label class="lbl">Email</label><input name="email" type="email" class="fld" placeholder="you@email.com"></div><div><label class="lbl">Phone (WhatsApp)</label><input name="phone" class="fld" inputmode="tel" placeholder="012-345 6789"></div></div>
+          <div class="mt-5 grid sm:grid-cols-2 gap-4"><div><label class="lbl" for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" class="fld" placeholder="you@email.com"></div><div><label class="lbl" for="f-phone">Phone (WhatsApp)</label><input id="f-phone" name="phone" class="fld" inputmode="tel" autocomplete="tel" placeholder="012-345 6789"></div></div>
         </section>
         <section>
           <h2 class="font-serif text-3xl text-ink">Delivery</h2>
           <div class="mt-5 grid sm:grid-cols-2 gap-4">
-            <div class="sm:col-span-2"><label class="lbl">Full name</label><input name="name" class="fld"></div>
-            <div class="sm:col-span-2"><label class="lbl">Address</label><input name="addr" class="fld" placeholder="House no, street, area"></div>
-            <div><label class="lbl">Postcode</label><input name="pc" class="fld" inputmode="numeric"></div>
-            <div><label class="lbl">City</label><input name="city" class="fld"></div>
-            <div class="sm:col-span-2"><label class="lbl">State</label><select name="state" class="fld">${["Selangor", "Kuala Lumpur", "Johor", "Penang", "Perak", "Pahang", "Kedah", "Kelantan", "Terengganu", "Melaka", "Negeri Sembilan", "Perlis", "Sabah", "Sarawak", "Putrajaya", "Labuan"].map((s) => `<option>${s}</option>`).join("")}</select></div>
+            <div class="sm:col-span-2"><label class="lbl" for="f-name">Full name</label><input id="f-name" name="name" autocomplete="name" class="fld"></div>
+            <div class="sm:col-span-2"><label class="lbl" for="f-addr">Address</label><input id="f-addr" name="addr" autocomplete="street-address" class="fld" placeholder="House no, street, area"></div>
+            <div><label class="lbl" for="f-pc">Postcode</label><input id="f-pc" name="pc" autocomplete="postal-code" class="fld" inputmode="numeric"></div>
+            <div><label class="lbl" for="f-city">City</label><input id="f-city" name="city" autocomplete="address-level2" class="fld"></div>
+            <div class="sm:col-span-2"><label class="lbl" for="f-state">State</label><select id="f-state" name="state" class="fld">${["Selangor", "Kuala Lumpur", "Johor", "Penang", "Perak", "Pahang", "Kedah", "Kelantan", "Terengganu", "Melaka", "Negeri Sembilan", "Perlis", "Sabah", "Sarawak", "Putrajaya", "Labuan"].map((s) => `<option>${s}</option>`).join("")}</select></div>
           </div>
-          <label class="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" class="accent-[#1c1915] w-4 h-4">Add gift wrapping and a note</label>
+          <label class="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" name="gift" class="accent-[#1c1915] w-4 h-4">Add gift wrapping and a note</label>
         </section>
         <section>
           <h2 class="font-serif text-3xl text-ink">Payment</h2>
@@ -88,21 +88,37 @@
                 <span class="text-[10px] tracking-[.12em] border border-line px-2 py-1 text-ink-soft">${marks[m.id]}</span></div>
               ${pay === m.id ? extra() : ""}</label>`).join("")}</div>
         </section>
-        <button class="btn-dark w-full h-16 !py-0 !text-[12px]">Pay RM [TOTAL]</button>
-        <p class="text-center text-[11px] text-taupe">Mockup: no real payment is made.</p>
+        <section aria-labelledby="revH" class="!mt-14 border-t border-line pt-8">
+          <h2 id="revH" class="text-[11px] uppercase tracking-[.22em] text-ink">Before you pay</h2>
+          <div class="mt-4 space-y-2 text-sm">
+            <div class="flex justify-between"><span>Subtotal</span><span class="text-ink">RM [TOTAL]</span></div>
+            <div class="flex justify-between"><span>Shipping fee (${esc(S.deliveryDays)})</span><span class="text-ink">${esc(S.shipping)}</span></div>
+            <div class="flex justify-between items-baseline pt-3 border-t border-line"><span class="text-[12px] uppercase tracking-[.22em] text-ink">Total to pay</span><span class="font-serif text-2xl text-ink">RM [TOTAL]</span></div>
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-taupe">Prices are in RM and include all charges. Unopened items can be returned within ${esc(S.returnDays)} days. Read our <a class="underline underline-offset-2 text-ink" href="refund.html" target="_blank" rel="noopener">Refund policy</a> and <a class="underline underline-offset-2 text-ink" href="shipping.html" target="_blank" rel="noopener">Shipping</a> details.</p>
+          <div class="mt-6 space-y-4 text-sm">
+            <label class="flex items-start gap-3 cursor-pointer"><input type="checkbox" name="agree" id="agree" aria-describedby="agreeErr" class="accent-[#1c1915] w-4 h-4 mt-0.5 shrink-0"><span>I agree to the <a class="underline underline-offset-2 text-ink" href="terms.html" target="_blank" rel="noopener">Terms of sale</a> and <a class="underline underline-offset-2 text-ink" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>. <span class="text-taupe">(Required)</span></span></label>
+            <p id="agreeErr" class="hidden -mt-2 pl-7 text-xs text-ink">Please tick this box to continue.</p>
+            <label class="flex items-start gap-3 cursor-pointer"><input type="checkbox" name="news" class="accent-[#1c1915] w-4 h-4 mt-0.5 shrink-0"><span>Send me news and offers by email. <span class="text-taupe">(Optional. Unsubscribe any time.)</span></span></label>
+          </div>
+        </section>
+        <button class="btn-dark w-full h-16 !py-0 !text-[12px] !mt-8">Pay RM [TOTAL]</button>
+        <p class="!mt-4 text-center text-[11px] text-taupe">Mockup: no real payment is made.</p>
       </form>`;
     const f = $("#co");
     f.querySelectorAll("input[name=pay]").forEach((r) => (r.onchange = () => { pay = r.value; const keep = Object.fromEntries(new FormData(f)); render(); restore(keep); }));
     $("#fill").onclick = () => restore({ email: "sample@email.com", phone: "012-345 6789", name: "Sample Customer", addr: "No 1, Jalan Contoh", pc: "40000", city: "Shah Alam" });
     $("#codeBtn") && document.querySelectorAll("#codeBtn").forEach((b) => (b.onclick = () => toast("Codes work in the real store")));
     f.onsubmit = (e) => { e.preventDefault(); submit(); };
+    f.agree.onchange = () => { if (f.agree.checked) { $("#agreeErr").classList.add("hidden"); f.agree.removeAttribute("aria-invalid"); } };
   }
-  function restore(v) { const f = $("#co"); for (const k in v) if (f[k] && k !== "pay") f[k].value = v[k]; }
+  function restore(v) { const f = $("#co"); for (const k in v) if (f[k] && k !== "pay") f[k].type === "checkbox" ? (f[k].checked = true) : (f[k].value = v[k]); }
 
   function submit() {
     const f = $("#co");
     if (!f.name.value.trim() || !f.addr.value.trim()) return toast("Please fill in your name and address");
     if (!/^(\+?60|0)1\d[\d\s-]{6,10}$/.test(f.phone.value.trim())) return toast("Please enter a valid phone number");
+    if (!f.agree.checked) { $("#agreeErr").classList.remove("hidden"); f.agree.setAttribute("aria-invalid", "true"); f.agree.focus(); return toast("Please agree to the Terms and Privacy Policy to pay"); }
     const o = $("#overlay"), m = S.payments.find((x) => x.id === pay);
     o.classList.replace("hidden", "flex");
     if (pay === "duitnow") {
@@ -113,10 +129,11 @@
         if (on) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
       }
       o.innerHTML = `<div class="max-w-sm w-full"><p class="eyebrow">DuitNow QR</p><p class="mt-3 font-serif text-4xl text-ink">Scan to pay</p><p class="mt-1 text-sm">RM [TOTAL]</p>
-        <div class="mt-8 mx-auto w-60 bg-white border border-line p-5"><svg viewBox="-1 -1 27 27" fill="#1c1915">${cells}</svg></div>
+        <div class="mt-8 mx-auto w-60 bg-white border border-line p-5"><svg viewBox="-1 -1 27 27" fill="#1c1915" role="img" aria-label="Sample DuitNow QR code, not payable">${cells}</svg></div>
         <p class="mt-5 text-xs text-taupe">Open any banking or e-wallet app and scan. Sample QR, not payable.</p>
         <button id="paid" class="btn-dark w-full mt-8">I have paid</button><button id="cancel" class="mt-4 text-[11px] uppercase tracking-[.2em] text-taupe">Cancel</button></div>`;
-      $("#paid").onclick = done; $("#cancel").onclick = () => o.classList.replace("flex", "hidden");
+      $("#paid").onclick = done; $("#cancel").onclick = () => { o.classList.replace("flex", "hidden"); $("#co button.btn-dark")?.focus(); };
+      $("#paid").focus();
     } else {
       o.innerHTML = `<div><div class="mx-auto w-10 h-10 border border-line border-t-ink rounded-full animate-spin"></div><p class="mt-8 font-serif text-3xl text-ink">Opening ${esc(m.name)}</p><p class="mt-2 text-sm text-taupe max-w-xs mx-auto">In the real store, payment happens on the gateway's secure page, then returns here.</p></div>`;
       setTimeout(done, 1800);

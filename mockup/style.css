@@ -1,7 +1,7 @@
 html { scroll-behavior: smooth; }
 html, body { overflow-x: clip; }
 body { -webkit-font-smoothing: antialiased; }
-.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .28em; color: #8a7d6d; font-weight: 400; }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .28em; color: #6f6354; font-weight: 400; }
 .btn-dark { display: inline-flex; align-items: center; justify-content: center; background: #1c1915; color: #fdfbf7; padding: 16px 34px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; transition: background .3s; }
 .btn-dark:hover { background: #3a342d; }
 .btn-line { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #1c1915; color: #1c1915; padding: 15px 33px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; transition: all .3s; }
@@ -10,3 +10,21 @@ body { -webkit-font-smoothing: antialiased; }
 details summary::-webkit-details-marker { display: none; }
 details[open] .plus { transform: rotate(45deg); }
 input, select, textarea { font-size: 16px; }
+
+/* Accessibility: a clear focus ring for keyboard users on every link, button and field */
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #1c1915; outline-offset: 3px; }
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outline-offset: 2px; }
+.bg-ink a:focus-visible, .bg-ink button:focus-visible { outline-color: #fdfbf7; }
+.sr-only-focusable:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Legal pages */
+.legal h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; line-height: 1.2; color: #1c1915; margin-top: 48px; }
+.legal h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .2em; color: #1c1915; font-weight: 400; margin-top: 28px; }
+.legal p, .legal li { font-size: 15px; line-height: 1.75; color: #3a342d; }
+.legal p { margin-top: 12px; }
+.legal ul { margin-top: 12px; padding-left: 20px; list-style: disc; }
+.legal li { margin-top: 6px; }
+.legal li::marker { color: #6f6354; }
+.legal a { color: #1c1915; text-decoration: underline; text-underline-offset: 4px; }
+.legal .ph { background: #f1e9de; padding: 0 4px; }

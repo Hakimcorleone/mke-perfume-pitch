@@ -13,6 +13,17 @@ window.SHOP = {
   freeShipping: "Free delivery above RM [XX] in West Malaysia",
   shipping: "RM [SHIPPING]",
   deliveryDays: "[X] working days",
+  returnDays: "[7]",                       // return window in days, owner to confirm
+
+  /* Business details shown in the footer and legal pages.
+     Required by the Consumer Protection (Electronic Trade Transactions) Regulations 2012. */
+  business: {
+    name: "[Registered business name]",
+    ssm: "[SSM no.]",
+    address: "[Business address, postcode, city, state]",
+    phone: "[Phone]",
+    email: "[hello@site]",
+  },
 
   sizes: [
     { id: "30", label: "30 ml", price: "[PRICE]" },

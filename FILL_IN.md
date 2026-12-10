@@ -30,3 +30,20 @@
 - [ ] Brand story (2 to 3 short paragraphs) for "Our story"
 - [ ] Free delivery threshold `RM [XX]` and whether gift wrapping is offered
 - [ ] SSM number for the footer
+
+## Legal and compliance (before launch)
+The mockup now has `mockup/privacy.html`, `terms.html`, `refund.html` and `shipping.html`.
+All four are marked "Template, to be reviewed before launch".
+- [ ] Registered business name, SSM no. and full business address (`mockup/data.js` → `business`)
+- [ ] Business phone and email for the footer and legal pages (`mockup/data.js` → `business`)
+- [ ] Return window in days `[7]` (`mockup/data.js` → `returnDays`)
+- [ ] Refund rules: which items can be returned (unopened only? Discovery Sets?), who pays return shipping, refund time `[14]` days, report window for damaged items `[48 hours]` (`refund.html`)
+- [ ] Order cancel cut-off time and out-of-stock refund time (`terms.html`)
+- [ ] Prices include SST or not (`terms.html`)
+- [ ] Courier name, payment gateway, hosting and email providers (privacy "Who we share it with")
+- [ ] How long data is kept: orders `[7]` years, chats `[12]` months, reply time for requests `[21]` days
+- [ ] Data protection officer name and contact (privacy section 9)
+- [ ] Any analytics or ad cookies (privacy section 2)
+- [ ] Which version wins if EN and BM differ (privacy section 1)
+- [ ] "Last updated" date on each legal page
+- [ ] Who reviews the legal pages before launch (a lawyer or PDPA adviser): `[reviewer]`
